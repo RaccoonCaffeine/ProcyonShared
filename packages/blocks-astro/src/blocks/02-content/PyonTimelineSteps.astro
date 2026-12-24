@@ -1,0 +1,73 @@
+---
+// @procyon/blocks-astro — TimelineSteps (100% dirigido por tokens --pyon-*)
+const { variant = 'business', content } = Astro.props;
+const {
+  badge = 'Metodología',
+  title = 'Una metodología pensada para que siempre tengas el control.',
+  subtitle = '',
+  steps = [],
+} = content || {};
+const isBusiness = variant === 'business';
+---
+
+<section
+  id="metodologia-section"
+  class={`py-20 px-6 md:px-12 bg-[var(--pyon-bg)] border-b border-[var(--pyon-border)] ${isBusiness ? 'relative overflow-hidden' : ''}`}
+>
+  {isBusiness && (
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: linear-gradient(180deg, var(--pyon-primary-soft) 0%, transparent 40%);"
+    ></div>
+  )}
+  <div class="max-w-4xl mx-auto space-y-12 relative z-10">
+    <div class="timeline-header text-center space-y-4 max-w-3xl mx-auto pyon-reveal">
+      {badge && (
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider">
+          {badge}
+        </div>
+      )}
+      <h2 class="text-3xl md:text-5xl font-extrabold text-[var(--pyon-text-strong)] tracking-tight leading-tight text-balance">
+        {title}
+      </h2>
+      {subtitle && <p class="text-[var(--pyon-text-muted)] text-base leading-relaxed max-w-2xl mx-auto">{subtitle}</p>}
+    </div>
+
+    <div
+      id="timeline-container"
+      class="space-y-8 relative pyon-stagger before:content-[''] before:absolute before:top-4 before:bottom-4 before:left-4 before:-translate-x-1/2 md:before:left-1/2 before:w-0.5 before:bg-[var(--pyon-primary-border)]"
+    >
+      {steps.map((step: any, idx: number) => {
+        const isLeft = idx % 2 === 0;
+        return (
+          <div class={`timeline-step-row pyon-reveal flex flex-col md:flex-row items-start md:items-center relative ${isLeft ? 'md:flex-row-reverse' : ''}`}>
+            <div
+              class="timeline-node absolute left-4 md:left-1/2 -translate-x-1/2 w-9 h-9 rounded-full border-4 border-[var(--pyon-bg)] shadow-md flex items-center justify-center text-xs font-extrabold text-white z-10"
+              style="background: var(--pyon-gradient-cta);"
+            >
+              {idx + 1}
+            </div>
+            <div class={`w-full md:w-1/2 pl-12 md:pl-0 ${isLeft ? 'md:pr-12 md:text-right' : 'md:pl-12'}`}>
+              <div class="timeline-card pyon-spotlight p-6 bg-[var(--pyon-surface-alt)] border border-[var(--pyon-border)] rounded-2xl space-y-3 hover:border-[var(--pyon-primary-border)] hover:shadow-lg transition-all duration-300">
+                <div class={`flex items-center gap-2.5 ${isLeft ? 'md:justify-end' : ''}`}>
+                  {step.icon && (
+                    <div class="w-8 h-8 rounded-lg bg-[var(--pyon-primary-soft)] text-[var(--pyon-primary)] border border-[var(--pyon-primary-border)] flex items-center justify-center text-base shrink-0 shadow-xs">
+                      <span class={step.icon}></span>
+                    </div>
+                  )}
+                  {(step.step || step.date) && (
+                    <span class="inline-block text-xs font-bold text-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] border border-[var(--pyon-accent-border)] px-2.5 py-0.5 rounded-full">
+                      {step.step || step.date}
+                    </span>
+                  )}
+                </div>
+                <h3 class="text-lg font-bold text-[var(--pyon-text-strong)]">{step.title}</h3>
+                <p class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{step.description}</p>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,81 @@
+---
+// Puente postMessage entre iframe de preview Astro y ProcyonDashboard
+---
+
+<script>
+  import { isPyonHostMessage, pyonThemeToCssVars } from '@procyon/contracts';
+
+  function initPreviewBridge() {
+    if (typeof window === 'undefined') return;
+    document.documentElement.dataset.pyonPreview = 'true';
+
+    const clearSelected = () => {
+      for (const el of document.querySelectorAll<HTMLElement>('[data-pyon-selected="true"]')) {
+        el.removeAttribute('data-pyon-selected');
+      }
+    };
+
+    const selectBlockEl = (el: HTMLElement | null, scrollIntoView = false) => {
+      clearSelected();
+      if (!el) return;
+      el.setAttribute('data-pyon-selected', 'true');
+      if (scrollIntoView) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    };
+
+    // Interceptar clicks sobre bloques para seleccionarlos en el editor sin navegar fuera
+    document.addEventListener(
+      'click',
+      (ev) => {
+        const target = ev.target;
+        if (!(target instanceof Element)) return;
+        const blockEl = target.closest<HTMLElement>('[data-pyon-block-id]');
+        if (!blockEl) return;
+
+        const interactiveLink = target.closest('a[href]');
+        if (interactiveLink) {
+          ev.preventDefault();
+        }
+
+        const blockId = blockEl.dataset.pyonBlockId || '';
+        const blockName = blockEl.dataset.pyonBlockName || '';
+        selectBlockEl(blockEl, false);
+        window.parent?.postMessage({ type: 'pyon:block-select', blockId, blockName }, '*');
+      },
+      true,
+    );
+
+    // Recibir sincronización de tema, resaltado y estado desde ProcyonDashboard
+    window.addEventListener('message', (ev) => {
+      if (!isPyonHostMessage(ev.data)) return;
+      const msg = ev.data;
+
+      if (msg.type === 'pyon:highlight-block') {
+        if (!msg.blockId) {
+          clearSelected();
+          return;
+        }
+        const el = document.querySelector<HTMLElement>(`[data-pyon-block-id="${CSS.escape(msg.blockId)}"]`);
+        selectBlockEl(el, Boolean(msg.scrollIntoView));
+      } else if (msg.type === 'pyon:sync-theme') {
+        const mode = msg.mode ?? (msg.theme.defaultMode === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', mode);
+        document.body.setAttribute('data-theme', mode);
+        const vars = pyonThemeToCssVars(msg.theme, mode);
+        for (const [key, val] of Object.entries(vars)) {
+          document.documentElement.style.setProperty(key, val);
+        }
+      }
+    });
+
+    // Notificar al host que el preview está listo
+    window.parent?.postMessage({ type: 'pyon:preview-ready' }, '*');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPreviewBridge);
+  } else {
+    initPreviewBridge();
+  }
+</script>

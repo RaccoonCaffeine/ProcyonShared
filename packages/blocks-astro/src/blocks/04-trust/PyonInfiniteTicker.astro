@@ -1,0 +1,258 @@
+---
+// @procyon/blocks-astro — InfiniteTicker (Muro simétrico desktop + marquesina táctil móvil)
+const { content } = Astro.props;
+const { title = '', items = [] } = content || {};
+const marqueeSets = [false, true];
+---
+
+<section id="organismos-section" class="py-10 bg-[var(--pyon-surface-alt)] border-b border-[var(--pyon-border)] overflow-hidden relative">
+  {title && (
+    <div class="pyon-container text-center mb-6">
+      <p class="text-xs font-bold uppercase tracking-widest text-[var(--pyon-secondary)]">{title}</p>
+    </div>
+  )}
+
+  <div class="hidden lg:flex flex-wrap items-stretch justify-center gap-3.5 max-w-[1080px] mx-auto px-4 md:px-8 pyon-stagger">
+    {items.map((item: any) => (
+      <div class="w-[224px] xl:w-[238px] pyon-reveal pyon-spotlight flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--pyon-surface)] border border-[var(--pyon-border)] shadow-xs hover:border-[var(--pyon-primary-border)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center text-base shrink-0 border bg-[var(--pyon-primary-soft)] text-[var(--pyon-primary)] border-[var(--pyon-primary-border)]">
+          {item.image_url ? (
+            <img src={item.image_url} alt={item.name || ''} class="w-6 h-6 object-contain" loading="lazy" />
+          ) : (
+            <span class={item.icon || 'i-lucide-shield-check'}></span>
+          )}
+        </div>
+        <div class="min-w-0">
+          {item.abbr && (
+            <span class="inline-block text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[var(--pyon-primary-soft)] text-[var(--pyon-primary)] tracking-wider border border-[var(--pyon-border)] mb-0.5">
+              {item.abbr}
+            </span>
+          )}
+          <p class="text-xs font-bold text-[var(--pyon-text)] leading-tight">{item.name || item}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div
+    id="trust-marquee-viewport"
+    data-lenis-prevent
+    aria-label={title || 'Entidades y respaldos'}
+    class="lg:hidden overflow-hidden relative select-none cursor-grab active:cursor-grabbing"
+    style="mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);"
+  >
+    <div id="trust-marquee-track" class="flex w-max will-change-transform">
+      {marqueeSets.map((isClone) => (
+        <div
+          data-marquee-set={isClone ? 'clone' : 'primary'}
+          aria-hidden={isClone ? 'true' : undefined}
+          class="flex items-stretch gap-3 pr-3 shrink-0"
+        >
+          {items.map((item: any) => (
+            <div class="shrink-0 w-[235px] sm:w-[250px] flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--pyon-surface)] border border-[var(--pyon-border)] shadow-xs">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center text-base shrink-0 border bg-[var(--pyon-primary-soft)] text-[var(--pyon-primary)] border-[var(--pyon-primary-border)]">
+                {item.image_url ? (
+                  <img src={item.image_url} alt={item.name || ''} class="w-6 h-6 object-contain" loading="lazy" />
+                ) : (
+                  <span class={item.icon || 'i-lucide-shield-check'}></span>
+                )}
+              </div>
+              <div class="min-w-0">
+                {item.abbr && (
+                  <span class="inline-block text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[var(--pyon-primary-soft)] text-[var(--pyon-primary)] tracking-wider border border-[var(--pyon-border)] mb-0.5">
+                    {item.abbr}
+                  </span>
+                )}
+                <p class="text-xs font-bold text-[var(--pyon-text)] leading-tight">{item.name || item}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  #trust-marquee-viewport {
+    touch-action: pan-y;
+  }
+</style>
+
+<script>
+  function initInteractiveTrustMarquee() {
+    const viewport = document.getElementById('trust-marquee-viewport');
+    const track = document.getElementById('trust-marquee-track') as HTMLElement | null;
+    const primarySet = track?.querySelector<HTMLElement>('[data-marquee-set="primary"]');
+    if (!viewport || !track || !primarySet || viewport.dataset.marqueeReady === 'true') return;
+    viewport.dataset.marqueeReady = 'true';
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const autoSpeedPxPerSec = 34;
+
+    let loopWidth = 0;
+    let offset = 0;
+    let velocity = 0;
+    let isDragging = false;
+    let isHovering = false;
+    let isInViewport = true;
+    let isTabVisible = !document.hidden;
+    let resumeAt = 0;
+
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastMoveTime = 0;
+    let gestureLock: 'x' | 'y' | null = null;
+    let lastFrameTime = 0;
+    let rafId = 0;
+
+    const normalizeOffset = (val: number): number => (loopWidth <= 0 ? 0 : ((val % loopWidth) + loopWidth) % loopWidth);
+    const applyTransform = () => {
+      track.style.transform = `translate3d(${-offset.toFixed(2)}px, 0, 0)`;
+    };
+    const measureLoopWidth = () => {
+      const nextWidth = primarySet.offsetWidth;
+      if (nextWidth > 0) {
+        loopWidth = nextWidth;
+        offset = normalizeOffset(offset);
+        applyTransform();
+      } else {
+        loopWidth = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!lastFrameTime) lastFrameTime = now;
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      if (loopWidth > 0 && !isDragging) {
+        if (Math.abs(velocity) > 4) {
+          offset = normalizeOffset(offset + velocity * dt);
+          velocity *= Math.exp(-5.5 * dt);
+          applyTransform();
+        } else {
+          velocity = 0;
+          if (!reducedMotionQuery.matches && !isHovering && isInViewport && isTabVisible && now >= resumeAt) {
+            offset = normalizeOffset(offset + autoSpeedPxPerSec * dt);
+            applyTransform();
+          }
+        }
+      }
+
+      if (isInViewport && isTabVisible) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafId && isInViewport && isTabVisible) {
+        lastFrameTime = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      isDragging = true;
+      velocity = 0;
+      gestureLock = e.pointerType === 'mouse' ? 'x' : null;
+      startX = e.clientX;
+      startY = e.clientY;
+      lastX = e.clientX;
+      lastMoveTime = performance.now();
+      if (e.pointerType === 'mouse') viewport.setPointerCapture?.(e.pointerId);
+    });
+
+    viewport.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!isDragging || loopWidth <= 0) return;
+        if (gestureLock === null) {
+          const totalDx = Math.abs(e.clientX - startX);
+          const totalDy = Math.abs(e.clientY - startY);
+          if (totalDx < 5 && totalDy < 5) return;
+          gestureLock = totalDx >= totalDy ? 'x' : 'y';
+          lastX = e.clientX;
+          lastMoveTime = performance.now();
+          if (gestureLock === 'y') return;
+        }
+        if (gestureLock !== 'x') return;
+        const now = performance.now();
+        const deltaX = e.clientX - lastX;
+        const dtMs = Math.max(now - lastMoveTime, 8);
+        offset = normalizeOffset(offset - deltaX);
+        velocity = Math.max(Math.min((-deltaX / dtMs) * 1000, 1400), -1400);
+        lastX = e.clientX;
+        lastMoveTime = now;
+        applyTransform();
+      },
+      { passive: true },
+    );
+
+    const finishDrag = (e: PointerEvent) => {
+      if (!isDragging) return;
+      isDragging = false;
+      gestureLock = null;
+      resumeAt = performance.now() + 1200;
+      if (performance.now() - lastMoveTime > 90) velocity = 0;
+      if (e.pointerType === 'mouse' && viewport.hasPointerCapture?.(e.pointerId)) {
+        viewport.releasePointerCapture(e.pointerId);
+      }
+      ensureLoop();
+    };
+
+    viewport.addEventListener('pointerup', finishDrag);
+    viewport.addEventListener('pointercancel', finishDrag);
+    viewport.addEventListener('mouseenter', () => {
+      isHovering = true;
+    });
+    viewport.addEventListener('mouseleave', () => {
+      isHovering = false;
+      resumeAt = performance.now() + 300;
+      ensureLoop();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            isInViewport = entry.isIntersecting;
+            if (isInViewport) {
+              measureLoopWidth();
+              ensureLoop();
+            }
+          }
+        },
+        { threshold: 0.05 },
+      );
+      visibilityObserver.observe(viewport);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) {
+        lastFrameTime = 0;
+        ensureLoop();
+      }
+    });
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(measureLoopWidth);
+      ro.observe(primarySet);
+    }
+    window.addEventListener('resize', measureLoopWidth, { passive: true });
+
+    measureLoopWidth();
+    ensureLoop();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initInteractiveTrustMarquee);
+  } else {
+    initInteractiveTrustMarquee();
+  }
+  document.addEventListener('astro:page-load', initInteractiveTrustMarquee);
+</script>

@@ -1,30 +1,41 @@
-# @procyon/shared
+# ProcyonShared — Monorepo `@procyon/*`
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/RaccoonCaffeine/ProcyonAstroBoiler/main/assets/Procyon%20Black.svg" alt="Logo Procyon" width="100" height="100" />
-</p>
+Repositorio **público** de recursos compartidos del ecosistema **Procyon** (`ProcyonWeb`, `ProcyonMediPCWeb`, `ProcyonCPYMLanding`, `ProcyonAstroBoiler`, `ProcyonProxyDB` y `ProcyonDashboard`).
 
-<h3 align="center">Logica y Tipos Compartidos del Ecosistema Procyon</h3>
+> **Para agentes IA y desarrolladores:** Lee primero [AGENTS.md](./AGENTS.md) — contiene el mapa completo del ecosistema, bindings de Cloudflare y playbooks paso a paso para agregar bloques, animaciones y nuevos sitios.
 
-Paquete compartido de **tipos TypeScript**, **schemas Zod** y **constantes** para todo el ecosistema Procyon.
+## Paquetes
 
-## Reglas
+| Paquete | Ruta en GitHub | Responsabilidad |
+| :--- | :--- | :--- |
+| **`@procyon/contracts`** | `packages/contracts` | Contratos Zod v4, `PYON_BLOCK_REGISTRY`, temas (`PYON_CPYM_THEME`, `PYON_PROCYON_THEME`, `PYON_MEDIPC_THEME`), motion, `PyonContentRepository` y protocolo de preview |
+| **`@procyon/theme`** | `packages/theme` | Tokens CSS `--pyon-*`, animaciones GPU consolidadas (MediPC + ProcyonWeb + CPYM), `pyon-icons.css` y `createPyonUnoConfig()` |
+| **`@procyon/motion`** | `packages/motion` | Motor extensible (`initPyonMotion`), `PyonRevealModule`, `PyonReadingProgressModule` (`scaleX`), `PyonSpotlightModule`, `PyonTilt3dModule`, `PyonParallaxModule`, `PyonScrollSpyModule`, `PyonLenisModule` |
+| **`@procyon/blocks-astro`** | `packages/blocks-astro` | `PyonBaseLayout.astro`, `PyonBlockRenderer.astro`, `PyonPreviewBridge.astro`, `PyonAnimatedIcon.astro` (cero-JS), `PyonAmbientOrbs.astro` y 10 bloques estándar `Pyon*` |
 
-- SOLO logica y tipos — NO estilos
-- Prefijo `Pyon*` en todos los identificadores
-- NO incluir dependencias de UI/framework
-- Compatible con Astro, Next.js, Hono, y cualquier runtime TypeScript
+## Consumo desde otros repositorios (CI/Cloudflare compatible)
 
-## Estructura
-
+```json
+{
+  "dependencies": {
+    "@procyon/contracts": "github:RaccoonCaffeine/ProcyonShared#path:packages/contracts",
+    "@procyon/theme": "github:RaccoonCaffeine/ProcyonShared#path:packages/theme",
+    "@procyon/motion": "github:RaccoonCaffeine/ProcyonShared#path:packages/motion",
+    "@procyon/blocks-astro": "github:RaccoonCaffeine/ProcyonShared#path:packages/blocks-astro"
+  }
+}
 ```
-src/
-├── index.ts      → Re-exportaciones
-├── types.ts      → Interfaces Pyon*
-├── schemas.ts    → Schemas Zod Pyon*
-└── constants.ts  → Planes, extras, config
+
+## Convenciones obligatorias
+
+- **Identidad `Pyon*`**: prefijo `Pyon*` / `PYON_*` y tokens CSS `--pyon-*`.
+- **SOLID**: SRP, OCP, LSP, ISP y DIP.
+- **Dependencias internas**: entre paquetes de este monorepo siempre `peerDependencies: "*"` + `devDependencies: "workspace:*"` (nunca `file:../...` en `dependencies`).
+
+## Comandos
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm lint
 ```
-
-## Licencia
-
-**Todos los derechos reservados.** Desarrollo privado — Propiedad de RaccoonCaffeine.

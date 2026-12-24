@@ -1,0 +1,39 @@
+---
+import { type PyonBlockInstance, normalizePyonBlock } from '@procyon/contracts';
+import { PYON_STANDARD_BLOCKS } from './blocks/PyonStandardBlocks';
+
+export interface Props {
+  block?: PyonBlockInstance | Record<string, unknown>;
+  blocks?: Array<PyonBlockInstance | Record<string, unknown>>;
+  customBlocks?: Record<string, any>;
+  previewMode?: boolean;
+}
+
+const { block, blocks, customBlocks = {}, previewMode = false } = Astro.props;
+
+const rawList = Array.isArray(blocks) ? blocks : block ? [block] : [];
+const normalizedList = rawList
+  .map((item, idx) => normalizePyonBlock(item as Record<string, unknown>, idx))
+  .sort((a, b) => a.orden - b.orden);
+---
+
+{normalizedList.map((item) => {
+  if (!item.activo && !previewMode) return null;
+  const Component = customBlocks[item.nombre_bloque] ?? PYON_STANDARD_BLOCKS[item.nombre_bloque];
+  return (
+    <div
+      id={item.anchorId || undefined}
+      data-pyon-block-id={item.id}
+      data-pyon-block-name={item.nombre_bloque}
+      data-pyon-block-inactive={!item.activo ? 'true' : undefined}
+    >
+      {Component ? (
+        <Component variant={item.layout_variant} content={item.contenido} block={item} />
+      ) : (
+        <div class="py-12 px-6 bg-[var(--pyon-surface-alt)] text-[var(--pyon-danger)] border border-[var(--pyon-border)] text-center rounded-xl my-4 max-w-4xl mx-auto">
+          <p class="font-semibold">Bloque &quot;{item.nombre_bloque}&quot; no registrado en este sitio</p>
+        </div>
+      )}
+    </div>
+  );
+})}

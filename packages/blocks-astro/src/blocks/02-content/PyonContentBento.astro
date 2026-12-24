@@ -1,0 +1,557 @@
+---
+// @procyon/blocks-astro — ContentBento (Bento Grid con modales opcionales y comparador)
+const { variant = 'business', content } = Astro.props;
+const {
+  badge = 'Nuestros Servicios',
+  title = 'Nuestros Servicios',
+  titleHighlight = '',
+  subtitle = '',
+  items = [],
+} = content || {};
+
+const highlightIndex = titleHighlight ? title.indexOf(titleHighlight) : -1;
+const titleBefore = highlightIndex !== -1 ? title.slice(0, highlightIndex) : title;
+const titleAfter = highlightIndex !== -1 ? title.slice(highlightIndex + titleHighlight.length) : '';
+const isBusiness = variant === 'business';
+
+const criteriaRows = [
+  { label: 'Socios', key: 'socios' },
+  { label: 'Capital / Acciones', key: 'capital' },
+  { label: 'Giros comerciales', key: 'giros' },
+  { label: 'Ideal para', key: 'idealPara' },
+] as const;
+---
+
+<section
+  id="servicios"
+  class={`pyon-section px-4 md:px-8 bg-[var(--pyon-bg)] border-b border-[var(--pyon-border)] ${isBusiness ? 'relative overflow-hidden' : ''}`}
+>
+  {isBusiness && (
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: linear-gradient(180deg, var(--pyon-primary-soft) 0%, transparent 45%);"
+    ></div>
+  )}
+  <div class="pyon-container relative z-10 space-y-12">
+    <div class="bento-header text-center space-y-4 max-w-2xl mx-auto pyon-reveal">
+      {badge && (
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider">
+          <span class="i-lucide-sparkles text-xs text-[var(--pyon-accent)]"></span>
+          {badge}
+        </div>
+      )}
+      <h2 class="text-3xl md:text-5xl font-extrabold text-[var(--pyon-text-strong)] tracking-tight leading-tight">
+        {highlightIndex !== -1 ? (
+          <>
+            {titleBefore}
+            <span class="pyon-gradient-text inline-block pb-0.5">{titleHighlight}</span>
+            {titleAfter}
+          </>
+        ) : (
+          title
+        )}
+      </h2>
+      {subtitle && <p class="text-[var(--pyon-text-muted)] text-base leading-relaxed">{subtitle}</p>}
+    </div>
+
+    <div id="bento-services-grid" class="grid grid-cols-1 md:grid-cols-12 gap-6 pyon-stagger">
+      {items.map((item: any, idx: number) => {
+        const itemId = item.id || `bento-item-${idx}`;
+        const colClass =
+          item.colSpan === 8
+            ? 'col-span-1 md:col-span-12 lg:col-span-8'
+            : item.colSpan === 6
+              ? 'col-span-1 md:col-span-6 lg:col-span-6'
+              : 'col-span-1 md:col-span-12 lg:col-span-4';
+        const isLarge = item.size === 'large';
+        const hasModal = Boolean(item.modal && Object.keys(item.modal).length > 0);
+
+        return (
+          <div
+            role={hasModal ? 'button' : undefined}
+            tabindex={hasModal ? 0 : undefined}
+            aria-haspopup={hasModal ? 'dialog' : undefined}
+            aria-controls={hasModal ? `modal-${itemId}` : undefined}
+            data-modal-target={hasModal ? `modal-${itemId}` : undefined}
+            data-service-id={itemId}
+            data-service-title={item.title}
+            class={`bento-service-card pyon-card pyon-spotlight ${colClass} pyon-reveal flex flex-col justify-between group transition-all duration-300 hover:-translate-y-1 ${hasModal ? 'cursor-pointer active:scale-[0.99]' : ''} ${
+              item.isPopular
+                ? 'border-[var(--pyon-primary-border)] ring-1 ring-[var(--pyon-primary)]/20 shadow-md'
+                : ''
+            }`}
+          >
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  {item.tag && (
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] border border-[var(--pyon-accent-border)] px-2.5 py-1 rounded-full leading-snug">
+                      {item.tag}
+                    </span>
+                  )}
+                  {item.isPopular && (
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[var(--pyon-warning)] text-white shadow-xs">
+                      <span class="i-lucide-sparkles text-[10px]"></span>
+                      {item.popularBadge || 'Más Solicitado'}
+                    </span>
+                  )}
+                </div>
+
+                {item.icon && (
+                  <div class="w-12 h-12 rounded-xl bg-[var(--pyon-primary-soft)] text-[var(--pyon-primary)] border border-[var(--pyon-primary-border)] flex items-center justify-center text-2xl shadow-xs group-hover:scale-110 group-hover:bg-[var(--pyon-primary)] group-hover:text-white transition-all duration-300 shrink-0">
+                    <span class={item.icon}></span>
+                  </div>
+                )}
+              </div>
+
+              <h3
+                class={`font-bold text-[var(--pyon-text-strong)] group-hover:text-[var(--pyon-primary)] transition-colors ${isLarge ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl'}`}
+              >
+                {item.title}
+              </h3>
+              <p class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{item.description}</p>
+
+              {item.modal?.comparison?.cardHint && (
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-[11px] font-bold">
+                  <span class="i-lucide-scale text-xs"></span>
+                  <span>{item.modal.comparison.cardHint}</span>
+                </div>
+              )}
+            </div>
+
+            {hasModal && (
+              <div class="pt-6 mt-6 border-t border-[var(--pyon-border-subtle)] flex items-center justify-between gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-2 text-xs font-bold text-[var(--pyon-primary)] group-hover:text-[var(--pyon-accent)] transition-colors py-1">
+                  <span>{item.modal?.cardCtaLabel || 'Conocer cobertura y detalles'}</span>
+                  <span class="i-lucide-arrow-right text-xs transition-transform group-hover:translate-x-1"></span>
+                </span>
+                <span class="text-[11px] text-[var(--pyon-text-subtle)] font-medium shrink-0">
+                  {item.footerHint || 'Asesoría directa'}
+                </span>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+
+  {items.map((item: any, idx: number) => {
+    const itemId = item.id || `bento-item-${idx}`;
+    const modal = item.modal;
+    if (!modal || Object.keys(modal).length === 0) return null;
+    const comparison = modal.comparison;
+    const whatsappPhone = modal.whatsappPhone || content.whatsappPhone || '';
+    const whatsappUrl =
+      modal.whatsappUrl ||
+      (whatsappPhone
+        ? `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(modal.whatsappMessage || `Hola, quisiera consultar por ${item.title}`)}`
+        : '#contacto');
+
+    return (
+      <dialog
+        id={`modal-${itemId}`}
+        data-service-id={itemId}
+        class={`pyon-service-dialog overscroll-contain backdrop:bg-black/60 backdrop:backdrop-blur-sm rounded-2xl border border-[var(--pyon-border)] shadow-2xl p-0 w-[92%] m-auto bg-[var(--pyon-surface)] text-[var(--pyon-text)] overflow-hidden ${
+          comparison ? 'max-w-2xl' : 'max-w-xl'
+        }`}
+      >
+        <div class="modal-panel flex flex-col max-h-[85vh]" data-lenis-prevent>
+          <div
+            class="shrink-0 p-4 sm:p-6 border-b border-[var(--pyon-border)] flex items-start justify-between gap-3"
+            style="background: linear-gradient(90deg, var(--pyon-primary-soft) 0%, var(--pyon-surface) 50%, var(--pyon-accent-soft) 100%);"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              {item.icon && (
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[var(--pyon-primary)] text-white flex items-center justify-center text-xl sm:text-2xl shadow-md shrink-0">
+                  <span class={item.icon}></span>
+                </div>
+              )}
+              <div class="min-w-0">
+                {(modal.badge || item.tag) && (
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] px-2.5 py-0.5 rounded-full inline-block mb-1">
+                    {modal.badge || item.tag}
+                  </span>
+                )}
+                <h3 class="text-lg sm:text-xl md:text-2xl font-extrabold text-[var(--pyon-text-strong)] leading-tight">
+                  {modal.heading || item.title}
+                </h3>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="close-modal-btn w-9 h-9 rounded-full bg-[var(--pyon-surface)] hover:bg-[var(--pyon-surface-alt)] border border-[var(--pyon-border)] flex items-center justify-center text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)] transition-colors shrink-0 cursor-pointer"
+              data-modal-close={`modal-${itemId}`}
+              aria-label="Cerrar ventana"
+            >
+              <span class="i-lucide-x text-lg"></span>
+            </button>
+          </div>
+
+          <div
+            class="modal-scroll-body flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 sm:space-y-6 text-sm text-[var(--pyon-text)] leading-relaxed focus:outline-none"
+            tabindex="-1"
+            data-lenis-prevent
+          >
+            {comparison && (
+              <div
+                role="tablist"
+                aria-label="Vistas detalladas"
+                class="grid grid-cols-2 gap-1.5 p-1 bg-[var(--pyon-surface-alt)] rounded-xl border border-[var(--pyon-border)]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls={`modal-panel-details-${itemId}`}
+                  tabindex="0"
+                  data-modal-tab="details"
+                  class="modal-tab-btn py-2 px-3 rounded-lg text-xs font-bold bg-[var(--pyon-surface)] text-[var(--pyon-primary)] shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span>{comparison.tabMainLabel || '¿Qué incluye?'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls={`modal-panel-compare-${itemId}`}
+                  tabindex="-1"
+                  data-modal-tab="compare"
+                  class="modal-tab-btn py-2 px-3 rounded-lg text-xs font-bold text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)] transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span class="i-lucide-scale text-xs shrink-0"></span>
+                  <span class="truncate">{comparison.tabCompareLabel || 'Comparar'}</span>
+                </button>
+              </div>
+            )}
+
+            <div
+              id={`modal-panel-details-${itemId}`}
+              data-modal-panel="details"
+              role={comparison ? 'tabpanel' : undefined}
+              class="space-y-4 sm:space-y-6"
+            >
+              {modal.subtitle && (
+                <p class="font-semibold text-[var(--pyon-text-strong)] text-base leading-snug">{modal.subtitle}</p>
+              )}
+              <p class="text-[var(--pyon-text-muted)]">{modal.summary || item.description}</p>
+
+              {modal.included && modal.included.length > 0 && (
+                <div class="space-y-3 pt-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--pyon-primary)] flex items-center gap-2">
+                    <span class="i-lucide-circle-check text-[var(--pyon-primary)] text-base"></span>
+                    ¿Qué incluye este servicio?
+                  </h4>
+                  <ul class="space-y-2 bg-[var(--pyon-primary-soft)] p-3 sm:p-4 rounded-xl border border-[var(--pyon-border)]">
+                    {modal.included.map((inc: string) => (
+                      <li class="flex items-start gap-2.5 text-xs text-[var(--pyon-text)]">
+                        <span class="i-lucide-check text-[var(--pyon-success)] text-sm mt-0.5 shrink-0"></span>
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                {modal.idealFor && (
+                  <div class="bg-[var(--pyon-surface-alt)] p-3.5 rounded-xl border border-[var(--pyon-border)] space-y-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--pyon-text-subtle)] block">
+                      Ideal para
+                    </span>
+                    <p class="text-xs text-[var(--pyon-text-muted)] leading-normal">{modal.idealFor}</p>
+                  </div>
+                )}
+                {modal.timeframe && (
+                  <div class="bg-[var(--pyon-primary-soft)] p-3.5 rounded-xl border border-[var(--pyon-border)] space-y-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--pyon-primary)] block">
+                      Tiempos y Plazos
+                    </span>
+                    <p class="text-xs text-[var(--pyon-text)] font-medium leading-normal">{modal.timeframe}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {comparison && (
+              <div
+                id={`modal-panel-compare-${itemId}`}
+                data-modal-panel="compare"
+                role="tabpanel"
+                class="hidden space-y-4"
+              >
+                <div class="space-y-1">
+                  <h4 class="text-sm font-extrabold text-[var(--pyon-text-strong)]">
+                    ¿Qué tipo de sociedad te conviene en Chile?
+                  </h4>
+                  <p class="text-xs text-[var(--pyon-text-muted)]">
+                    Compara en 30 segundos antes de redactar tus estatutos.
+                  </p>
+                </div>
+
+                <div class="hidden sm:block rounded-xl border border-[var(--pyon-border)] overflow-hidden bg-[var(--pyon-surface)]">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="border-b border-[var(--pyon-border)] bg-[var(--pyon-surface-alt)]">
+                        <th class="p-3 font-bold text-[var(--pyon-text-subtle)] uppercase tracking-wider text-[10px] w-[22%]">
+                          Criterio
+                        </th>
+                        {comparison.societies.map((soc: any) => (
+                          <th class={`p-3 align-top ${soc.recommended ? 'bg-[var(--pyon-primary-soft)]' : ''}`}>
+                            <div class="space-y-1">
+                              {soc.badge && (
+                                <span
+                                  class={`inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                    soc.recommended
+                                      ? 'bg-[var(--pyon-primary)] text-white'
+                                      : 'bg-[var(--pyon-primary-soft)] text-[var(--pyon-secondary)]'
+                                  }`}
+                                >
+                                  {soc.badge}
+                                </span>
+                              )}
+                              <p class="text-sm font-black text-[var(--pyon-text-strong)]">{soc.type}</p>
+                              <p class="text-[10px] font-medium text-[var(--pyon-text-subtle)] leading-tight">
+                                {soc.fullName}
+                              </p>
+                            </div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--pyon-border-subtle)]">
+                      {criteriaRows.map((row) => (
+                        <tr>
+                          <td class="p-3 font-bold text-[var(--pyon-text)] align-top bg-[var(--pyon-surface-alt)]">
+                            {row.label}
+                          </td>
+                          {comparison.societies.map((soc: any) => (
+                            <td
+                              class={`p-3 align-top text-[var(--pyon-text-muted)] leading-snug ${soc.recommended ? 'bg-[var(--pyon-primary-soft)] font-medium text-[var(--pyon-text)]' : ''}`}
+                            >
+                              {soc[row.key]}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="sm:hidden space-y-3">
+                  {comparison.societies.map((soc: any) => (
+                    <div
+                      class={`p-3.5 rounded-xl border space-y-2 ${
+                        soc.recommended
+                          ? 'bg-[var(--pyon-primary-soft)] border-[var(--pyon-primary-border)] shadow-xs'
+                          : 'bg-[var(--pyon-surface)] border-[var(--pyon-border)]'
+                      }`}
+                    >
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <p class="text-sm font-black text-[var(--pyon-text-strong)]">{soc.type}</p>
+                          <p class="text-[11px] text-[var(--pyon-text-subtle)]">{soc.fullName}</p>
+                        </div>
+                        {soc.badge && (
+                          <span
+                            class={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
+                              soc.recommended
+                                ? 'bg-[var(--pyon-primary)] text-white'
+                                : 'bg-[var(--pyon-primary-soft)] text-[var(--pyon-secondary)]'
+                            }`}
+                          >
+                            {soc.badge}
+                          </span>
+                        )}
+                      </div>
+                      <dl class="space-y-1.5 text-xs pt-2 border-t border-[var(--pyon-border-subtle)]">
+                        {criteriaRows.map((row) => (
+                          <div>
+                            <dt class="font-bold text-[var(--pyon-text)] inline">{row.label}: </dt>
+                            <dd class="text-[var(--pyon-text-muted)] inline">{soc[row.key]}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ))}
+                </div>
+
+                {comparison.recommendation && (
+                  <div class="bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-[var(--pyon-text)]">
+                    <span class="i-lucide-sparkles text-[var(--pyon-primary)] text-base shrink-0 mt-0.5"></span>
+                    <p class="leading-relaxed">
+                      <strong class="text-[var(--pyon-primary)]">Recomendación:</strong> {comparison.recommendation}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div class="shrink-0 bg-[var(--pyon-surface-alt)] p-3.5 sm:p-5 md:p-6 border-t border-[var(--pyon-border)] flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              class="close-modal-btn w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)] border border-[var(--pyon-border)] rounded-xl hover:bg-[var(--pyon-surface)] transition-colors cursor-pointer text-center"
+              data-modal-close={`modal-${itemId}`}
+            >
+              Volver
+            </button>
+
+            <a
+              href={whatsappUrl}
+              target={whatsappUrl.startsWith('#') ? undefined : '_blank'}
+              rel={whatsappUrl.startsWith('#') ? undefined : 'noopener noreferrer'}
+              data-track-source={`service_modal_${itemId}`}
+              class="w-full sm:w-auto pyon-btn-whatsapp text-xs md:text-sm font-bold inline-flex items-center justify-center gap-2 hover:scale-102 transition-transform"
+            >
+              <span class="i-ph-whatsapp-logo-fill text-lg"></span>
+              <span>{modal.ctaLabel || 'Consultar por este Servicio en WhatsApp'}</span>
+            </a>
+          </div>
+        </div>
+      </dialog>
+    );
+  })}
+</section>
+
+<style>
+  .modal-panel {
+    max-height: 85dvh;
+  }
+
+  dialog[open] {
+    animation: pyonModalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes pyonModalFadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+</style>
+
+<script>
+  import { lockPyonPageScroll, unlockPyonPageScroll } from '@procyon/motion';
+
+  function emitTrack(eventName: string, payload: Record<string, unknown>) {
+    window.dispatchEvent(new CustomEvent('pyon:track', { detail: { event: eventName, payload } }));
+  }
+
+  function setupServiceModals() {
+    const cards = document.querySelectorAll<HTMLElement>('.bento-service-card[data-modal-target]');
+    const closeButtons = document.querySelectorAll<HTMLButtonElement>('.close-modal-btn');
+    const dialogs = document.querySelectorAll<HTMLDialogElement>('.pyon-service-dialog');
+
+    const activeTabClasses = ['bg-[var(--pyon-surface)]', 'text-[var(--pyon-primary)]', 'shadow-xs'];
+    const inactiveTabClasses = ['text-[var(--pyon-text-muted)]', 'hover:text-[var(--pyon-text-strong)]'];
+
+    function setDialogTab(dialog: HTMLDialogElement, targetTab: 'details' | 'compare', shouldTrack = true) {
+      const tabButtons = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-modal-tab]'));
+      const panels = Array.from(dialog.querySelectorAll<HTMLElement>('[data-modal-panel]'));
+      if (!tabButtons.length || !panels.length) return;
+
+      for (const btn of tabButtons) {
+        const isCurrent = btn.dataset.modalTab === targetTab;
+        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        btn.setAttribute('tabindex', isCurrent ? '0' : '-1');
+        for (const c of activeTabClasses) btn.classList.toggle(c, isCurrent);
+        for (const c of inactiveTabClasses) btn.classList.toggle(c, !isCurrent);
+      }
+
+      for (const panel of panels) {
+        panel.classList.toggle('hidden', panel.dataset.modalPanel !== targetTab);
+      }
+
+      const scrollBody = dialog.querySelector<HTMLElement>('.modal-scroll-body');
+      if (scrollBody) scrollBody.scrollTop = 0;
+
+      if (shouldTrack && targetTab === 'compare') {
+        const serviceId = dialog.dataset.serviceId || 'formalizar';
+        emitTrack('society_comparator_open', { source: `modal_${serviceId}`, service_id: serviceId });
+      }
+    }
+
+    function openDialog(dialog: HTMLDialogElement | null, serviceId: string, serviceTitle: string) {
+      if (!dialog || dialog.open || typeof dialog.showModal !== 'function') return;
+      setDialogTab(dialog, 'details', false);
+      lockPyonPageScroll();
+      dialog.showModal();
+      const scrollBody = dialog.querySelector<HTMLElement>('.modal-scroll-body');
+      if (scrollBody) {
+        scrollBody.scrollTop = 0;
+        scrollBody.focus({ preventScroll: true });
+      }
+      emitTrack('service_modal_open', { service_id: serviceId, service_title: serviceTitle });
+    }
+
+    for (const card of cards) {
+      if (card.dataset.modalBound === 'true') continue;
+      card.dataset.modalBound = 'true';
+      const targetId = card.getAttribute('data-modal-target');
+      if (!targetId) continue;
+      const serviceId = card.dataset.serviceId || targetId.replace(/^modal-/, '');
+      const serviceTitle = card.dataset.serviceTitle || '';
+
+      const triggerOpen = () => {
+        openDialog(document.getElementById(targetId) as HTMLDialogElement | null, serviceId, serviceTitle);
+      };
+
+      card.addEventListener('click', triggerOpen);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerOpen();
+        }
+      });
+    }
+
+    for (const btn of closeButtons) {
+      if (btn.dataset.modalBound === 'true') continue;
+      btn.dataset.modalBound = 'true';
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-modal-close');
+        if (!targetId) return;
+        (document.getElementById(targetId) as HTMLDialogElement | null)?.close();
+      });
+    }
+
+    for (const dialog of dialogs) {
+      if (dialog.dataset.modalBound === 'true') continue;
+      dialog.dataset.modalBound = 'true';
+
+      for (const btn of dialog.querySelectorAll<HTMLButtonElement>('[data-modal-tab]')) {
+        btn.addEventListener('click', () => {
+          setDialogTab(dialog, btn.dataset.modalTab === 'compare' ? 'compare' : 'details', true);
+        });
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const nextTarget = btn.dataset.modalTab === 'details' ? 'compare' : 'details';
+            setDialogTab(dialog, nextTarget, true);
+            dialog.querySelector<HTMLButtonElement>(`[data-modal-tab="${nextTarget}"]`)?.focus();
+          }
+        });
+      }
+
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        setDialogTab(dialog, 'details', false);
+        if (!document.querySelector('.pyon-service-dialog[open]')) unlockPyonPageScroll();
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupServiceModals);
+  } else {
+    setupServiceModals();
+  }
+  document.addEventListener('astro:page-load', setupServiceModals);
+</script>

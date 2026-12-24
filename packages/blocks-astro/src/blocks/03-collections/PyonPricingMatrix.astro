@@ -1,0 +1,240 @@
+---
+// @procyon/blocks-astro — PricingMatrix (con selector opcional UF / CLP)
+const { variant = 'business', content } = Astro.props;
+const {
+  badge = 'Planes Transparentes',
+  title = 'Planes pensados para cada etapa de tu empresa',
+  subtitle = '',
+  currencyConfig,
+  plans = [],
+} = content || {};
+
+const isBusiness = variant === 'business';
+const showSwitch = Boolean(currencyConfig?.enabled);
+const ufValueClp = Number(currencyConfig?.ufValueClp || 38500);
+const defaultMode = currencyConfig?.defaultMode === 'clp' ? 'clp' : 'uf';
+const hasUfPlans = plans.some((p: any) => typeof p.ufAmount === 'number');
+---
+
+<section
+  id="planes-section"
+  class={`pyon-section px-6 md:px-12 bg-[var(--pyon-surface-alt)] border-b border-[var(--pyon-border)] ${isBusiness ? 'relative overflow-hidden' : ''}`}
+>
+  <div class="max-w-6xl mx-auto space-y-12 relative z-10">
+    <div class="pricing-header text-center space-y-4 max-w-2xl mx-auto pyon-reveal">
+      {badge && (
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider">
+          {badge}
+        </div>
+      )}
+      <h2 class="text-3xl md:text-5xl font-extrabold text-[var(--pyon-text-strong)] tracking-tight leading-tight">
+        {title}
+      </h2>
+      {subtitle && <p class="text-[var(--pyon-text-muted)] text-base leading-relaxed">{subtitle}</p>}
+
+      {showSwitch && hasUfPlans && (
+        <div class="pt-3 flex flex-col items-center gap-2">
+          <div
+            id="pricing-currency-switch"
+            role="group"
+            aria-label="Moneda de referencia de planes"
+            class="inline-flex items-center p-1 rounded-xl bg-[var(--pyon-surface)] border border-[var(--pyon-primary-border)] shadow-xs gap-1"
+          >
+            <button
+              type="button"
+              data-currency-btn="uf"
+              aria-pressed={defaultMode === 'uf' ? 'true' : 'false'}
+              class={`pricing-currency-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
+                defaultMode === 'uf'
+                  ? 'is-active text-white shadow-xs'
+                  : 'text-[var(--pyon-text-muted)] hover:text-[var(--pyon-primary)]'
+              }`}
+            >
+              Valores en UF
+            </button>
+            <button
+              type="button"
+              data-currency-btn="clp"
+              aria-pressed={defaultMode === 'clp' ? 'true' : 'false'}
+              class={`pricing-currency-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
+                defaultMode === 'clp'
+                  ? 'is-active text-white shadow-xs'
+                  : 'text-[var(--pyon-text-muted)] hover:text-[var(--pyon-primary)]'
+              }`}
+            >
+              Aprox. $ CLP
+            </button>
+          </div>
+          {currencyConfig?.ufNote && (
+            <p class="text-[11px] text-[var(--pyon-text-subtle)] font-medium">{currencyConfig.ufNote}</p>
+          )}
+        </div>
+      )}
+    </div>
+
+    <div id="pricing-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch pt-4 pyon-stagger">
+      {plans.map((plan: any) => {
+        const isFeatured = plan.popular || plan.featured;
+        const ctaUrl = plan.cta?.url || plan.cta_url || '#contacto';
+        const ctaText = plan.cta?.text || plan.cta_text || 'Cotizar Plan';
+
+        const hasUf = typeof plan.ufAmount === 'number';
+        const prefix = plan.pricePrefix || 'Desde ';
+        const clpRaw = hasUf ? Math.round(plan.ufAmount * ufValueClp) : 0;
+        const clpFormatted = hasUf ? `${prefix}$${clpRaw.toLocaleString('es-CL')}` : plan.price;
+        const ufFormatted = plan.price;
+        const periodUf = plan.period || '';
+        const periodClp = hasUf ? '/ mes aprox. (+ IVA)' : periodUf;
+        const ufDecimal = hasUf ? plan.ufAmount.toFixed(1).replace('.', ',') : '';
+        const subUf = hasUf ? `≈ $${clpRaw.toLocaleString('es-CL')} CLP aprox.` : '';
+        const subClp = hasUf ? `Equivalente a ${ufDecimal} UF` : '';
+
+        const initialPrice = defaultMode === 'clp' ? clpFormatted : ufFormatted;
+        const initialPeriod = defaultMode === 'clp' ? periodClp : periodUf;
+        const initialSub = hasUf ? (defaultMode === 'clp' ? subClp : subUf) : plan.fixedClpNote || '';
+
+        return (
+          <div class="relative pyon-reveal flex flex-col">
+            <div class={`relative flex-1 flex flex-col transition-all duration-300 ${isFeatured ? 'md:-translate-y-2 md:scale-[1.03] z-10' : ''}`}>
+              {isFeatured && (
+                <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap px-3.5 py-1 text-[11px] font-extrabold bg-[var(--pyon-primary)] text-white rounded-full uppercase tracking-wider shadow-md">
+                  {plan.badge || 'Más Elegido'}
+                </span>
+              )}
+              <div
+                class={`pricing-card pyon-spotlight flex-1 p-8 rounded-2xl border flex flex-col justify-between space-y-6 transition-all duration-300 bg-[var(--pyon-surface)] ${
+                  isFeatured
+                    ? 'border-[var(--pyon-primary)] shadow-2xl ring-2 ring-[var(--pyon-primary)]/20'
+                    : 'border-[var(--pyon-border)] hover:border-[var(--pyon-primary-border)] shadow-sm'
+                }`}
+              >
+                <div class="space-y-5">
+                  <h3 class="text-lg font-bold text-[var(--pyon-text-strong)] leading-snug">{plan.name}</h3>
+                  <div>
+                    <p
+                      class="pricing-price-value text-3xl md:text-4xl font-extrabold text-[var(--pyon-primary)] tracking-tight tabular-nums inline-block transition-transform duration-200"
+                      data-has-uf={hasUf ? 'true' : 'false'}
+                      data-price-uf={hasUf ? ufFormatted : undefined}
+                      data-price-clp={hasUf ? clpFormatted : undefined}
+                    >
+                      {initialPrice}
+                    </p>
+                    {initialPeriod && (
+                      <p
+                        class="pricing-period-value text-xs text-[var(--pyon-text-subtle)] mt-1 font-medium"
+                        data-period-uf={hasUf ? periodUf : undefined}
+                        data-period-clp={hasUf ? periodClp : undefined}
+                      >
+                        {initialPeriod}
+                      </p>
+                    )}
+                    <p
+                      class={`pricing-alt-ref min-h-[1.25rem] text-[11px] font-semibold mt-1.5 ${
+                        hasUf ? 'text-[var(--pyon-secondary)]' : 'text-[var(--pyon-text-subtle)]'
+                      }`}
+                      data-sub-uf={hasUf ? subUf : undefined}
+                      data-sub-clp={hasUf ? subClp : undefined}
+                    >
+                      {initialSub}
+                    </p>
+                  </div>
+                  {plan.description && <p class="text-xs text-[var(--pyon-text-muted)] leading-relaxed">{plan.description}</p>}
+
+                  <ul class="space-y-3 pt-4 border-t border-[var(--pyon-border-subtle)]">
+                    {plan.features?.map((feat: string) => (
+                      <li class="flex items-start gap-2.5 text-xs text-[var(--pyon-text)]">
+                        <span class="i-lucide-check text-[var(--pyon-success)] text-base shrink-0 mt-0.5"></span>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="pt-6">
+                  <a
+                    href={ctaUrl}
+                    class={`w-full py-3.5 px-4 text-center font-bold text-sm rounded-xl transition duration-200 block ${
+                      isFeatured
+                        ? 'pyon-btn-primary hover:scale-102'
+                        : 'bg-[var(--pyon-primary-soft)] hover:brightness-95 text-[var(--pyon-primary)] border border-[var(--pyon-primary-border)] hover:scale-102'
+                    }`}
+                  >
+                    {ctaText}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing-currency-btn.is-active {
+    background: var(--pyon-gradient-cta);
+  }
+</style>
+
+<script>
+  function initPricingCurrencySwitch() {
+    const switchEl = document.getElementById('pricing-currency-switch');
+    const grid = document.getElementById('pricing-cards-grid');
+    if (!switchEl || !grid || switchEl.dataset.ready === 'true') return;
+    switchEl.dataset.ready = 'true';
+
+    const buttons = Array.from(switchEl.querySelectorAll<HTMLButtonElement>('[data-currency-btn]'));
+    const priceEls = Array.from(grid.querySelectorAll<HTMLElement>('.pricing-price-value[data-has-uf="true"]'));
+    const periodEls = Array.from(grid.querySelectorAll<HTMLElement>('.pricing-period-value[data-period-clp]'));
+    const subEls = Array.from(grid.querySelectorAll<HTMLElement>('.pricing-alt-ref[data-sub-clp]'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const applyCurrency = (mode: 'uf' | 'clp') => {
+      for (const btn of buttons) {
+        const isCurrent = btn.getAttribute('data-currency-btn') === mode;
+        btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        btn.classList.toggle('is-active', isCurrent);
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('shadow-xs', isCurrent);
+        btn.classList.toggle('text-[var(--pyon-text-muted)]', !isCurrent);
+      }
+
+      for (const el of priceEls) {
+        const nextText = mode === 'clp' ? el.dataset.priceClp : el.dataset.priceUf;
+        if (nextText) {
+          el.textContent = nextText;
+          if (!reducedMotion) {
+            el.classList.add('scale-103');
+            window.setTimeout(() => el.classList.remove('scale-103'), 180);
+          }
+        }
+      }
+
+      for (const el of periodEls) {
+        const nextText = mode === 'clp' ? el.dataset.periodClp : el.dataset.periodUf;
+        if (nextText) el.textContent = nextText;
+      }
+
+      for (const el of subEls) {
+        const nextText = mode === 'clp' ? el.dataset.subClp : el.dataset.subUf;
+        if (nextText) el.textContent = nextText;
+      }
+    };
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-currency-btn') === 'clp' ? 'clp' : 'uf';
+        applyCurrency(mode);
+        window.dispatchEvent(new CustomEvent('pyon:track', { detail: { event: 'pricing_currency_toggle', payload: { mode } } }));
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPricingCurrencySwitch);
+  } else {
+    initPricingCurrencySwitch();
+  }
+  document.addEventListener('astro:page-load', initPricingCurrencySwitch);
+</script>

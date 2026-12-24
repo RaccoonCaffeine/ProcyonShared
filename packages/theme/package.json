@@ -1,0 +1,30 @@
+{
+  "name": "@procyon/theme",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Tokens base CSS (--pyon-*), utilidades de motion y preset UnoCSS compartido del stack Procyon",
+  "exports": {
+    ".": "./src/index.ts",
+    "./base.css": "./src/base.css",
+    "./pyon-icons.css": "./src/pyon-icons.css"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@iconify-json/lucide": "^1.2.0",
+    "@iconify-json/ph": "^1.2.0",
+    "@procyon/contracts": "*",
+    "unocss": "^66.0.0"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.0",
+    "@iconify-json/ph": "^1.2.0",
+    "@procyon/contracts": "workspace:*",
+    "@types/node": "^22.0.0",
+    "unocss": "^66.7.5"
+  }
+}

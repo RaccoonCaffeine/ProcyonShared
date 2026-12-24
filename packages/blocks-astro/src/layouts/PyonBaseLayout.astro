@@ -1,0 +1,113 @@
+---
+import '@procyon/theme/base.css';
+import { type PyonThemeConfig, pyonThemeToStyleBlock } from '@procyon/contracts';
+
+export interface Props {
+  title: string;
+  description?: string;
+  themeConfig: PyonThemeConfig;
+  mode?: 'light' | 'dark';
+  enablePreloader?: boolean;
+  ogImage?: string;
+  ogSiteName?: string;
+  ogImageAlt?: string;
+  canonicalUrl?: string;
+  preloadImage?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  previewMode?: boolean;
+  lang?: string;
+}
+
+const {
+  title,
+  description = '',
+  themeConfig,
+  mode,
+  enablePreloader = false,
+  ogImage = '/og-brand-card-1200x630.png',
+  ogSiteName = themeConfig.logo?.text ? `${themeConfig.logo.text}${themeConfig.logo.suffix ? ` ${themeConfig.logo.suffix}` : ''}` : title,
+  ogImageAlt = title,
+  canonicalUrl,
+  preloadImage,
+  jsonLd,
+  previewMode = false,
+  lang = 'es',
+} = Astro.props;
+
+const resolvedMode: 'light' | 'dark' = mode ?? (themeConfig.defaultMode === 'dark' ? 'dark' : 'light');
+const themeColor = resolvedMode === 'dark' ? themeConfig.dark.primary : themeConfig.light.primary;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || '';
+const resolvedCanonical =
+  canonicalUrl || (siteOrigin ? new URL(Astro.url.pathname, siteOrigin).toString() : Astro.url.pathname);
+const resolvedOgImage = ogImage.startsWith('http')
+  ? ogImage
+  : siteOrigin
+    ? new URL(ogImage.startsWith('/') ? ogImage : `/${ogImage}`, siteOrigin).toString()
+    : ogImage;
+const jsonLdSchemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const styleBlock = pyonThemeToStyleBlock(themeConfig);
+const googleFontsUrl = themeConfig.fonts.googleFontsUrl;
+---
+
+<!DOCTYPE html>
+<html lang={lang} data-theme={resolvedMode} data-pyon-preview={previewMode ? 'true' : undefined}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    <script is:inline define:vars={{ enablePreloader, previewMode }}>
+      document.documentElement.classList.add('js', 'pyon-js');
+      if (enablePreloader && !previewMode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('pyon-preloading');
+      } else {
+        document.documentElement.classList.add('pyon-ready');
+      }
+    </script>
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content={themeColor} />
+    <link rel="canonical" href={resolvedCanonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- OpenGraph & Twitter Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content={ogSiteName} />
+    <meta property="og:url" content={resolvedCanonical} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    <meta name="twitter:image" content={resolvedOgImage} />
+
+    {jsonLdSchemas.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)}></script>
+    ))}
+
+    {googleFontsUrl && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preload" as="style" href={googleFontsUrl} />
+        <link href={googleFontsUrl} rel="stylesheet" media="print" onload="this.media='all'" />
+        <noscript><link href={googleFontsUrl} rel="stylesheet" /></noscript>
+      </>
+    )}
+
+    <style is:inline set:html={styleBlock}></style>
+  </head>
+  <body
+    class="bg-[var(--pyon-bg)] text-[var(--pyon-text)] font-sans antialiased"
+    data-theme={resolvedMode}
+  >
+    <slot />
+  </body>
+</html>

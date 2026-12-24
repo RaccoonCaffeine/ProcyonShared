@@ -1,0 +1,95 @@
+---
+// @procyon/blocks-astro — BentoReviews (100% dirigido por tokens --pyon-*)
+const { variant = 'business', content } = Astro.props;
+const { badge = 'Prueba Social', title = 'Lo que opinan nuestros clientes', subtitle = '', reviews = [] } = content || {};
+const isBusiness = variant === 'business';
+---
+
+<section
+  id="testimonios-section"
+  class={`pyon-section px-6 md:px-12 bg-[var(--pyon-bg)] border-b border-[var(--pyon-border)] ${isBusiness ? 'relative overflow-hidden' : ''}`}
+>
+  {isBusiness && (
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: linear-gradient(180deg, var(--pyon-primary-soft) 0%, transparent 40%);"
+    ></div>
+  )}
+  <div class="max-w-6xl mx-auto space-y-12 relative z-10">
+    <div class="reviews-header text-center space-y-4 max-w-2xl mx-auto pyon-reveal">
+      {badge && (
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider">
+          {badge}
+        </div>
+      )}
+      <h2 class="text-3xl md:text-5xl font-extrabold text-[var(--pyon-text-strong)] tracking-tight leading-tight">
+        {title}
+      </h2>
+      {subtitle && <p class="text-[var(--pyon-text-muted)] text-base leading-relaxed">{subtitle}</p>}
+    </div>
+
+    <div id="reviews-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 pyon-stagger">
+      {reviews.map((rev: any, idx: number) => {
+        const isSpanned = idx === 1 && reviews.length === 3;
+        const text = rev.quote || rev.comment || '';
+        return (
+          <div
+            class={`review-card pyon-reveal pyon-spotlight p-8 rounded-2xl border flex flex-col justify-between space-y-6 transition-all duration-300 ${
+              isSpanned
+                ? 'border-[var(--pyon-primary-border)] shadow-xl bg-[var(--pyon-surface)] md:-translate-y-2'
+                : 'border-[var(--pyon-border)] bg-[var(--pyon-surface-alt)] hover:border-[var(--pyon-primary-border)] shadow-sm'
+            }`}
+          >
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1 text-amber-400 text-sm">
+                  <span class="i-ph-star-fill text-base"></span>
+                  <span class="i-ph-star-fill text-base"></span>
+                  <span class="i-ph-star-fill text-base"></span>
+                  <span class="i-ph-star-fill text-base"></span>
+                  <span class="i-ph-star-fill text-base"></span>
+                </div>
+                {rev.source && (
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--pyon-surface)] border border-[var(--pyon-border)] text-[11px] font-bold text-[var(--pyon-text)] shadow-xs">
+                    {rev.sourceType === 'google' && <span class="i-ph-google-logo-bold text-[#4285F4] text-xs"></span>}
+                    {rev.sourceType === 'whatsapp' && <span class="i-ph-whatsapp-logo-fill text-[#25D366] text-xs"></span>}
+                    {rev.sourceType === 'linkedin' && <span class="i-ph-linkedin-logo-bold text-[#0A66C2] text-xs"></span>}
+                    <span>{rev.source}</span>
+                  </div>
+                )}
+              </div>
+              <p class="text-sm text-[var(--pyon-text)] leading-relaxed italic">"{text}"</p>
+            </div>
+
+            <div class="flex items-center gap-4 pt-4 border-t border-[var(--pyon-border-subtle)]">
+              {rev.avatar_url ? (
+                <img
+                  src={rev.avatar_url}
+                  alt={rev.author}
+                  class="w-11 h-11 rounded-full object-cover border border-[var(--pyon-border)]"
+                  loading="lazy"
+                />
+              ) : (
+                <div
+                  class="w-11 h-11 rounded-full text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0"
+                  style="background: var(--pyon-gradient-cta);"
+                >
+                  {rev.author?.charAt(0)}
+                </div>
+              )}
+              <div>
+                <h4 class="font-bold text-sm text-[var(--pyon-text-strong)] flex items-center gap-1.5">
+                  <span>{rev.author}</span>
+                  {rev.verified !== false && (
+                    <span class="i-lucide-badge-check text-[var(--pyon-success)] text-xs shrink-0" title="Cliente Verificado"></span>
+                  )}
+                </h4>
+                {rev.role && <p class="text-xs text-[var(--pyon-accent)] font-semibold">{rev.role}</p>}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>

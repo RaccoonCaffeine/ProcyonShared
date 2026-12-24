@@ -1,0 +1,24 @@
+{
+  "name": "@procyon/motion",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Motor único de animaciones y microinteracciones GPU del ecosistema Procyon (IO bidireccional, stagger, spotlight, tilt 3D, parallax, Lenis, scroll-spy)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lenis": "^1.3.25"
+  },
+  "peerDependencies": {
+    "@procyon/contracts": "*"
+  },
+  "devDependencies": {
+    "@procyon/contracts": "workspace:*"
+  }
+}

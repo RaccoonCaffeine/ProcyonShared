@@ -1,0 +1,39 @@
+---
+// PyonAnimatedIcon.astro — Ícono lucide en SVG inline con animación de trazo (cero JS en cliente)
+import { getPyonIcon } from '../icons/PyonIcons';
+import type { PyonAnimatedIconProps } from '../icons/PyonIconTypes';
+
+export interface Props extends PyonAnimatedIconProps {}
+
+const {
+  name,
+  animation = 'draw',
+  trigger = 'inView',
+  strokeWidth = 2,
+  label,
+  delay = 0,
+  class: className,
+} = Astro.props;
+
+const icon = getPyonIcon(name);
+---
+
+<span
+  class:list={['pyon-icon', `pyon-icon--${animation}`, `pyon-icon--${trigger}`, className]}
+  data-pyon-icon
+  data-icon-trigger={trigger}
+  style={delay > 0 ? `--icon-delay: ${delay}ms;` : undefined}
+>
+  <svg
+    viewBox={icon.viewBox}
+    fill="none"
+    stroke="currentColor"
+    stroke-width={strokeWidth}
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    focusable="false"
+    aria-hidden="true"
+    set:html={icon.body}
+  />
+  {label && <span class="pyon-icon-label">{label}</span>}
+</span>
