@@ -9,11 +9,11 @@ Este documento entrega **todo el contexto arquitectónico y operativo** para que
 | Repositorio | Tipo | Hosting / Runtime | Dominio / Rol |
 | :--- | :--- | :--- | :--- |
 | **`ProcyonShared`** *(público)* | Monorepo `pnpm` (`@procyon/*`) | GitHub (`#path:packages/*`) | Fuente única de contratos, tema, motion y bloques Astro |
-| **`ProcyonProxyDB`** *(público)* | API Backend | Cloudflare Workers (`procyon-proxy-db`) | Hono + tRPC + Better Auth + D1 (`procyon-cms-db`) + R2 (`procyon-media`) |
-| **`ProcyonDashboard`** *(privado)* | Panel Visual CMS | Next.js 16 + UnoCSS | Editor visual (`PyonVisualPreviewPane`), auth/tRPC/R2 vía `ProcyonProxyDB` |
-| **`ProcyonWeb`** *(privado)* | Sitio Astro 7 | Cloudflare Workers Static Assets (`procyon-web`) | Sitio oficial `procyondev.cl` + `/preview` |
-| **`ProcyonMediPCWeb`** *(privado)* | Sitio Astro 7 + Worker | Cloudflare Workers (`procyonmedipcweb`) | `medipc.cl` + D1 `medipc-db` + R2 `medipc-media` + `/seguimiento/*` + `/preview` |
-| **`ProcyonCPYMLanding`** *(privado)* | Sitio Astro 7 | Cloudflare Workers Static Assets (`procyon-cpym-landing`) | Landing `cpym.cl` + `/preview` |
+| **`ProcyonProxyDB`** *(público)* | API Backend | Cloudflare Workers (`procyon-proxy-db`) | `https://api.procyondev.cl` — Hono + tRPC + Better Auth + D1 (`procyon-cms-db`) + R2 (`procyon-media`) |
+| **`ProcyonDashboard`** *(privado)* | Panel Visual CMS | Cloudflare Workers / `vinext` (`procyon-dashboard`) | `https://panel.procyondev.cl` — Editor visual (`PyonVisualPreviewPane`), auth/tRPC/R2 vía `ProcyonProxyDB` |
+| **`ProcyonWeb`** *(privado)* | Sitio Astro 7 | Cloudflare Workers Static Assets (`procyon-web`) | `https://procyondev.cl` + `/preview` — `clienteId`: `bbb50948-2afb-492b-aa09-ff0d402b8c21` |
+| **`ProcyonMediPCWeb`** *(privado)* | Sitio Astro 7 + Worker | Cloudflare Workers (`procyonmedipcweb`) | `https://medipc.cl` + D1 `medipc-db` + R2 `medipc-media` + `/seguimiento/*` + `/preview` — `clienteId`: `cb8f3b1c-239a-44ff-a251-41b95e01509d` |
+| **`ProcyonCPYMLanding`** *(privado)* | Sitio Astro 7 | Cloudflare Workers Static Assets (`procyon-cpym-landing`) | `https://procyon-cpym-landing.gtpcasa.workers.dev` (`cpym.cl` pendiente DNS) + `/preview` — `clienteId`: `6c23ce36-7d4f-4d2a-adb4-9a3082ea55a7` |
 | **`ProcyonAstroBoiler`** *(privado)* | Plantilla Astro 7 | Cloudflare Workers Static Assets (`procyon-astro-boilerplate`) | Boilerplate oficial para nuevos clientes |
 
 ### Flujo de datos y publicación
