@@ -1,0 +1,61 @@
+---
+// @procyon/blocks-astro — PyonProcessSteps (Etapas de trabajo en grilla de 3 columnas)
+import PyonAmbientOrbs from '../../components/PyonAmbientOrbs.astro';
+import PyonAnimatedIcon from '../../components/PyonAnimatedIcon.astro';
+
+export interface Props {
+  content?: Record<string, unknown>;
+  block?: { anchorId?: string };
+}
+
+const { content = {}, block } = Astro.props;
+const id = (typeof content.anchor === 'string' && content.anchor) || block?.anchorId || 'proceso';
+const title = String(content.title ?? 'Nuestro Proceso');
+const description = String(content.description ?? '');
+const steps = Array.isArray(content.steps) ? (content.steps as Array<Record<string, unknown>>) : [];
+---
+
+<section id={id} class="relative overflow-hidden pyon-section border-t border-[var(--pyon-border)] bg-[var(--pyon-bg-deep)]">
+  <PyonAmbientOrbs variant="section" />
+  <div class="pyon-container relative z-10">
+    <div class="max-w-2xl mb-12" data-pyon-reveal>
+      <h2 data-pyon-bind="title" class="text-3xl sm:text-4xl font-bold text-[var(--pyon-text-strong)] mb-4">
+        {title}
+      </h2>
+      {description && (
+        <p data-pyon-bind="description" class="text-base text-[var(--pyon-text-muted)] leading-relaxed">
+          {description}
+        </p>
+      )}
+    </div>
+
+    {steps.length > 0 && (
+      <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {steps.map((item, idx) => (
+          <li
+            class="pyon-card p-6 flex flex-col gap-3"
+            data-pyon-reveal
+            style={`--reveal-delay: ${idx * 80}ms;`}
+          >
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-xs font-medium text-[var(--pyon-primary)] bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] w-fit px-2.5 py-1 rounded-md">
+                {String(item.step ?? `Paso 0${idx + 1}`)}
+              </span>
+              {item.icon && (
+                <PyonAnimatedIcon
+                  name={String(item.icon)}
+                  animation="draw"
+                  trigger="inView"
+                  delay={idx * 220}
+                  class="text-xl text-[var(--pyon-primary)]"
+                />
+              )}
+            </div>
+            <h3 class="text-lg font-bold text-[var(--pyon-text-strong)]">{String(item.title ?? '')}</h3>
+            <p class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{String(item.description ?? '')}</p>
+          </li>
+        ))}
+      </ol>
+    )}
+  </div>
+</section>

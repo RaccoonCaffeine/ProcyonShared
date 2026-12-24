@@ -57,14 +57,14 @@ const isBusiness = variant === 'business';
 
   <div class="max-w-4xl mx-auto text-center space-y-10 relative z-10">
     {badge && (
-      <div class="hero-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider shadow-sm">
+      <div data-pyon-bind="badge" class="hero-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider shadow-sm">
         {badge}
       </div>
     )}
 
     <div class="space-y-6">
       <h1 class="hero-title text-[2.1rem] sm:text-5xl md:text-6xl font-extrabold text-[var(--pyon-text-strong)] tracking-tight leading-[1.15]">
-        {resolvedPrefix && <span class="block text-[var(--pyon-text-strong)]">{resolvedPrefix}</span>}
+        {resolvedPrefix && <span data-pyon-bind="titlePrefix" class="block text-[var(--pyon-text-strong)]">{resolvedPrefix}</span>}
         {phrases.length > 0 && (
           <span
             id="hero-rotator-stage"
@@ -84,7 +84,7 @@ const isBusiness = variant === 'business';
         )}
       </h1>
       {subtitle && (
-        <p class="hero-subtitle text-lg md:text-xl text-[var(--pyon-text-muted)] max-w-2xl mx-auto leading-relaxed">
+        <p data-pyon-bind="subtitle" class="hero-subtitle text-lg md:text-xl text-[var(--pyon-text-muted)] max-w-2xl mx-auto leading-relaxed">
           {subtitle}
         </p>
       )}
@@ -95,21 +95,25 @@ const isBusiness = variant === 'business';
         {primary_cta && (
           <a
             href={primary_cta.url || '#contacto'}
+            data-pyon-bind="primary_cta.url"
+            data-pyon-bind-attr="href"
             class="group pyon-btn-primary text-base px-8 py-4 w-full sm:w-auto shadow-lg"
           >
-            {primary_cta.text}
+            <span data-pyon-bind="primary_cta.text">{primary_cta.text}</span>
             <span class="i-lucide-arrow-right text-lg transition-transform duration-200 group-hover:translate-x-1.5"></span>
           </a>
         )}
         {secondary_cta && (
           <a
             href={secondary_cta.url || '#'}
+            data-pyon-bind="secondary_cta.url"
+            data-pyon-bind-attr="href"
             target={secondary_cta.external === false ? undefined : '_blank'}
             rel={secondary_cta.external === false ? undefined : 'noopener noreferrer'}
             class="group pyon-btn-secondary text-base px-8 py-4 w-full sm:w-auto flex items-center justify-center gap-2 transition-all duration-200"
           >
             <span class="i-lucide-message-circle text-lg text-[var(--pyon-success)] transition-transform duration-200 group-hover:scale-115"></span>
-            {secondary_cta.text}
+            <span data-pyon-bind="secondary_cta.text">{secondary_cta.text}</span>
           </a>
         )}
       </div>

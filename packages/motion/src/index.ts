@@ -9,4 +9,5 @@ export { initPyonBusinessHours, type PyonBusinessHoursOptions } from './PyonBusi
 export { initPyonFloatingContact, type PyonFloatingContactOptions } from './PyonFloatingContact';
 export { initPyonMotion, PYON_DEFAULT_MOTION_MODULES } from './PyonMotionEngine';
 export type { PyonMotionController, PyonMotionModule } from './PyonMotionModule';
+export { mountPyonMotion, type PyonMotionRuntime, updatePyonMotion } from './PyonMotionRuntime';
 export { getPyonLenis, lockPyonPageScroll, setPyonLenis, unlockPyonPageScroll } from './PyonScrollLock';

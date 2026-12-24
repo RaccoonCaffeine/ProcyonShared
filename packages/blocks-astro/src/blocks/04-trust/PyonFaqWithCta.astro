@@ -1,0 +1,107 @@
+---
+// @procyon/blocks-astro — PyonFaqWithCta (Preguntas frecuentes + tarjeta de cierre con email)
+import PyonAmbientOrbs from '../../components/PyonAmbientOrbs.astro';
+import PyonAnimatedIcon from '../../components/PyonAnimatedIcon.astro';
+
+export interface Props {
+  content?: Record<string, unknown>;
+  block?: { anchorId?: string };
+}
+
+const { content = {}, block } = Astro.props;
+const id = (typeof content.anchor === 'string' && content.anchor) || block?.anchorId || 'faq';
+const title = String(content.title ?? 'Preguntas frecuentes');
+const description = String(content.description ?? '');
+const email = String(content.email ?? '');
+const faqs = Array.isArray(content.faqs) ? (content.faqs as Array<{ question: string; answer: string }>) : [];
+const ctaObj = (content.cta as Record<string, unknown> | undefined) ?? {};
+const ctaTitle = String(content.ctaTitle ?? ctaObj.title ?? '');
+const ctaDescription = String(content.ctaDescription ?? ctaObj.description ?? '');
+const ctaPrimaryHref = String(content.ctaPrimaryHref ?? ctaObj.primaryHref ?? '#contacto');
+const ctaPrimaryLabel = String(content.ctaPrimaryLabel ?? ctaObj.primaryLabel ?? '');
+const ctaSecondaryLabel = String(content.ctaSecondaryLabel ?? ctaObj.secondaryLabel ?? '');
+---
+
+<section id={id} class="pyon-section border-t border-[var(--pyon-border)] bg-[var(--pyon-bg)]">
+  <div class="pyon-container">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="lg:col-span-4" data-pyon-reveal>
+        <h2 data-pyon-bind="title" class="text-3xl sm:text-4xl font-bold text-[var(--pyon-text-strong)] mb-4">
+          {title}
+        </h2>
+        {description && (
+          <p data-pyon-bind="description" class="text-sm sm:text-base text-[var(--pyon-text-muted)] leading-relaxed mb-6">
+            {description}
+          </p>
+        )}
+        {email && (
+          <a
+            href={`mailto:${email}`}
+            class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--pyon-primary)] hover:underline"
+          >
+            <PyonAnimatedIcon name="mail" animation="draw" trigger="periodic" class="text-base" />
+            <span data-pyon-bind="email">{email}</span>
+          </a>
+        )}
+      </div>
+
+      <div class="lg:col-span-8 flex flex-col gap-3">
+        {faqs.map((faq, idx) => (
+          <details
+            class="group pyon-card overflow-hidden"
+            data-pyon-reveal
+            style={`--reveal-delay: ${Math.min(idx * 50, 250)}ms;`}
+          >
+            <summary class="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer list-none font-semibold text-[var(--pyon-text-strong)] text-base">
+              <span>{faq.question}</span>
+              <span
+                class="i-lucide-chevron-down text-lg text-[var(--pyon-text-muted)] shrink-0 transition-transform duration-200 group-open:rotate-180"
+                aria-hidden="true"
+              ></span>
+            </summary>
+            <div class="px-6 pb-5 text-sm text-[var(--pyon-text-muted)] leading-relaxed border-t border-[var(--pyon-border-subtle)] pt-4">
+              {faq.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    {ctaTitle && (
+      <div
+        class="relative overflow-hidden pyon-glass-panel pyon-spotlight mt-20 rounded-2xl border border-[var(--pyon-border)] p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-8"
+        data-pyon-reveal
+      >
+        <PyonAmbientOrbs variant="cta" />
+        <div class="relative z-10 max-w-xl">
+          <h2 data-pyon-bind="ctaTitle" class="text-2xl sm:text-3xl font-bold text-[var(--pyon-text-strong)] mb-3">
+            {ctaTitle}
+          </h2>
+          {ctaDescription && (
+            <p data-pyon-bind="ctaDescription" class="text-sm sm:text-base text-[var(--pyon-text-muted)] leading-relaxed">
+              {ctaDescription}
+            </p>
+          )}
+        </div>
+        <div class="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
+          {ctaPrimaryLabel && (
+            <a
+              href={ctaPrimaryHref}
+              data-pyon-bind="ctaPrimaryHref"
+              data-pyon-bind-attr="href"
+              class="pyon-btn-primary"
+            >
+              <span data-pyon-bind="ctaPrimaryLabel">{ctaPrimaryLabel}</span>
+            </a>
+          )}
+          {ctaSecondaryLabel && email && (
+            <a href={`mailto:${email}`} class="pyon-btn-secondary">
+              <PyonAnimatedIcon name="mail" animation="draw" trigger="periodic" delay={1200} class="text-base" />
+              <span data-pyon-bind="ctaSecondaryLabel">{ctaSecondaryLabel}</span>
+            </a>
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+</section>

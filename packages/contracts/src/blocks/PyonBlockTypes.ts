@@ -3,6 +3,8 @@ import { z } from 'zod';
 export const PyonBlockCategorySchema = z.enum(['heros', 'content', 'collections', 'trust', 'interactive', 'custom']);
 export type PyonBlockCategory = z.infer<typeof PyonBlockCategorySchema>;
 
+export type PyonBlockScope = 'standard' | 'procyon' | 'medipc' | 'cpym';
+
 export interface PyonBlockFieldOption {
   value: string;
   label: string;
@@ -11,10 +13,12 @@ export interface PyonBlockFieldOption {
 export interface PyonBlockField {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'number' | 'boolean' | 'image' | 'url' | 'cta' | 'select' | 'array' | 'icon';
+  type: 'text' | 'textarea' | 'number' | 'boolean' | 'image' | 'video' | 'url' | 'cta' | 'select' | 'array' | 'icon';
   placeholder?: string;
   options?: PyonBlockFieldOption[];
   itemSchema?: PyonBlockField[];
+  /** Para arrays de primitivos (ej: rotatingPhrases, communes, highlights, features). */
+  itemType?: 'text' | 'url';
 }
 
 export const PyonCtaSchema = z.object({
@@ -41,6 +45,8 @@ export interface PyonBlockDefinition {
   id: string;
   label: string;
   category: Exclude<PyonBlockCategory, 'custom'>;
+  scope?: PyonBlockScope;
+  aliases?: string[];
   variants: string[];
   schema: z.ZodTypeAny;
   defaultContent: Record<string, unknown>;

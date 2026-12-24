@@ -37,7 +37,7 @@ const criteriaRows = [
       {badge && (
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider">
           <span class="i-lucide-sparkles text-xs text-[var(--pyon-accent)]"></span>
-          {badge}
+          <span data-pyon-bind="badge">{badge}</span>
         </div>
       )}
       <h2 class="text-3xl md:text-5xl font-extrabold text-[var(--pyon-text-strong)] tracking-tight leading-tight">
@@ -51,7 +51,7 @@ const criteriaRows = [
           title
         )}
       </h2>
-      {subtitle && <p class="text-[var(--pyon-text-muted)] text-base leading-relaxed">{subtitle}</p>}
+      {subtitle && <p data-pyon-bind="subtitle" class="text-[var(--pyon-text-muted)] text-base leading-relaxed">{subtitle}</p>}
     </div>
 
     <div id="bento-services-grid" class="grid grid-cols-1 md:grid-cols-12 gap-6 pyon-stagger">

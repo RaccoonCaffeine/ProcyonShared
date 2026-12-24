@@ -1,0 +1,318 @@
+---
+// @procyon/blocks-astro — PyonHeroShowcase (Hero con video interactivo, selector de slides y métricas)
+import PyonAmbientOrbs from '../../components/PyonAmbientOrbs.astro';
+import PyonAnimatedIcon from '../../components/PyonAnimatedIcon.astro';
+
+export interface HeroShowcaseMetric {
+  label: string;
+  value: string;
+  detail?: string;
+  icon?: string;
+  href?: string;
+}
+
+export interface HeroShowcaseSlide {
+  id: string;
+  label: string;
+  statusText?: string;
+  videoSrc?: string;
+  posterSrc: string;
+  mobileSrc?: string;
+  mobileAlt?: string;
+  alt?: string;
+}
+
+export interface Props {
+  content?: Record<string, unknown>;
+  block?: { anchorId?: string };
+}
+
+const { content = {}, block } = Astro.props;
+const id = (typeof content.anchor === 'string' && content.anchor) || block?.anchorId || 'inicio';
+const badge = String(content.badge ?? '');
+const title = String(content.title ?? '');
+const description = String(content.description ?? '');
+
+const primaryObj = (content.primaryCta as { label?: string; href?: string; text?: string; url?: string } | undefined) ?? {};
+const secondaryObj =
+  (content.secondaryCta as { label?: string; href?: string; text?: string; url?: string } | undefined) ?? {};
+
+const primaryLabel = String(content.primaryCtaLabel ?? primaryObj.label ?? primaryObj.text ?? '');
+const primaryHref = String(content.primaryCtaHref ?? primaryObj.href ?? primaryObj.url ?? '#contacto');
+const secondaryLabel = String(content.secondaryCtaLabel ?? secondaryObj.label ?? secondaryObj.text ?? '');
+const secondaryHref = String(content.secondaryCtaHref ?? secondaryObj.href ?? secondaryObj.url ?? '#');
+
+const metrics = Array.isArray(content.metrics) ? (content.metrics as HeroShowcaseMetric[]) : [];
+const slides = Array.isArray(content.slides) ? (content.slides as HeroShowcaseSlide[]) : [];
+const initialSlide = slides[0];
+---
+
+<section id={id} class="relative pt-12 pb-18 md:pt-18 md:pb-24 overflow-hidden bg-[var(--pyon-bg)]">
+  <div
+    class="pyon-arch-grid absolute inset-0 opacity-70 pointer-events-none"
+    style="mask-image: radial-gradient(ellipse at 65% 30%, black 15%, transparent 75%);"
+  ></div>
+  <PyonAmbientOrbs variant="hero" />
+
+  <div class="pyon-container relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+      <div class="lg:col-span-6 flex flex-col items-start">
+        {badge && (
+          <span
+            data-pyon-bind="badge"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono font-medium bg-[var(--pyon-accent-soft)] text-[var(--pyon-accent-text,var(--pyon-accent))] border border-[var(--pyon-accent-border)] mb-6"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pyon-accent)]" aria-hidden="true"></span>
+            {badge}
+          </span>
+        )}
+
+        <h1
+          data-pyon-bind="title"
+          class="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.06] tracking-[-0.035em] text-[var(--pyon-text-strong)] mb-5 max-w-[14ch]"
+        >
+          {title}
+        </h1>
+
+        {description && (
+          <p
+            data-pyon-bind="description"
+            class="text-base sm:text-lg text-[var(--pyon-text-muted)] leading-relaxed max-w-[46ch] mb-8"
+          >
+            {description}
+          </p>
+        )}
+
+        {(primaryLabel || secondaryLabel) && (
+          <div class="flex flex-wrap items-center gap-3 mb-10">
+            {primaryLabel && (
+              <a
+                href={primaryHref}
+                data-pyon-bind="primaryCtaHref"
+                data-pyon-bind-attr="href"
+                class="pyon-btn-primary"
+              >
+                <span data-pyon-bind="primaryCtaLabel">{primaryLabel}</span>
+                <span class="i-lucide-arrow-right text-base" aria-hidden="true"></span>
+              </a>
+            )}
+            {secondaryLabel && (
+              <a
+                href={secondaryHref}
+                data-pyon-bind="secondaryCtaHref"
+                data-pyon-bind-attr="href"
+                class="pyon-btn-secondary"
+              >
+                <span data-pyon-bind="secondaryCtaLabel">{secondaryLabel}</span>
+              </a>
+            )}
+          </div>
+        )}
+
+        {metrics.length > 0 && (
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-xl pt-2">
+            {metrics.map((metric, mIdx) => {
+              const Tag = metric.href ? 'a' : 'div';
+              return (
+                <Tag
+                  href={metric.href || undefined}
+                  class="group pyon-card pyon-spotlight p-3.5 flex flex-col gap-2 hover:-translate-y-0.5 hover:border-[var(--pyon-primary-border)] transition-transform duration-200"
+                >
+                  <div class="relative z-10 flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 min-w-0">
+                      {metric.icon && (
+                        <span class="w-7 h-7 rounded-lg bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                          <PyonAnimatedIcon
+                            name={metric.icon}
+                            animation="draw"
+                            trigger="inView"
+                            delay={mIdx * 140}
+                            class="text-sm"
+                          />
+                        </span>
+                      )}
+                      <span class="text-[10.5px] font-mono uppercase tracking-wide text-[var(--pyon-text-subtle)] truncate">
+                        {metric.label}
+                      </span>
+                    </span>
+                    {metric.href && (
+                      <span
+                        class="i-lucide-arrow-up-right text-xs text-[var(--pyon-text-subtle)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--pyon-primary)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0"
+                        aria-hidden="true"
+                      ></span>
+                    )}
+                  </div>
+                  <div class="relative z-10 flex flex-col gap-0.5">
+                    <span class="font-display font-bold text-sm text-[var(--pyon-text-strong)] leading-snug">
+                      {metric.value}
+                    </span>
+                    {metric.detail && (
+                      <span class="text-[11.5px] text-[var(--pyon-text-muted)] leading-snug">
+                        {metric.detail}
+                      </span>
+                    )}
+                  </div>
+                </Tag>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {initialSlide && (
+        <div class="lg:col-span-6 relative">
+          <div class="relative mx-auto max-w-[600px] lg:max-w-none pb-8 sm:pb-12 sm:pr-8" data-hero-showcase>
+            <div
+              class="pyon-tilt-surface pyon-glass-panel pyon-spotlight rounded-2xl border border-[var(--pyon-border)] overflow-hidden shadow-2xl shadow-black/25"
+              data-pyon-tilt
+            >
+              <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--pyon-border)] bg-[var(--pyon-surface-elevated)]">
+                <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[var(--pyon-border)]"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[var(--pyon-border)]"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[var(--pyon-border)]"></span>
+                </div>
+
+                <span
+                  data-hero-status
+                  class="font-mono text-[11px] text-[var(--pyon-text-muted)] truncate hidden sm:inline"
+                >
+                  {initialSlide.statusText || ''}
+                </span>
+
+                {slides.length > 1 ? (
+                  <div class="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[var(--pyon-bg-deep)] border border-[var(--pyon-border)] shrink-0">
+                    {slides.map((slide, idx) => (
+                      <button
+                        type="button"
+                        data-hero-switch={slide.id}
+                        data-video={slide.videoSrc || ''}
+                        data-poster={slide.posterSrc}
+                        data-mobile={slide.mobileSrc || ''}
+                        data-mobile-alt={slide.mobileAlt || ''}
+                        data-status={slide.statusText || ''}
+                        data-alt={slide.alt || slide.label}
+                        aria-pressed={idx === 0 ? 'true' : 'false'}
+                        class={`px-2 py-0.5 rounded-md font-mono text-[10.5px] transition-colors cursor-pointer ${
+                          idx === 0
+                            ? 'bg-[var(--pyon-primary)] text-white'
+                            : 'text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)]'
+                        }`}
+                      >
+                        {slide.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span class="w-2 h-2 rounded-full bg-[var(--pyon-success)]" aria-hidden="true"></span>
+                )}
+              </div>
+
+              <div class="relative aspect-[16/10] w-full bg-[var(--pyon-bg-deep)] overflow-hidden">
+                {initialSlide.videoSrc ? (
+                  <video
+                    data-hero-video
+                    src={initialSlide.videoSrc}
+                    poster={initialSlide.posterSrc}
+                    aria-label={initialSlide.alt || initialSlide.label}
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    class="w-full h-full object-cover object-top block transition-opacity duration-300"
+                  ></video>
+                ) : (
+                  <img
+                    src={initialSlide.posterSrc}
+                    alt={initialSlide.alt || initialSlide.label}
+                    fetchpriority="high"
+                    class="w-full h-full object-cover object-top block"
+                  />
+                )}
+              </div>
+            </div>
+
+            {initialSlide.mobileSrc && (
+              <div
+                class="hidden sm:block pyon-glass-panel absolute -bottom-2 right-0 md:-right-2 w-32 md:w-36 rounded-2xl border border-[var(--pyon-border)] p-1.5 shadow-2xl shadow-black/35"
+                data-pyon-parallax="0.06"
+              >
+                <img
+                  data-hero-mobile
+                  src={initialSlide.mobileSrc}
+                  alt={initialSlide.mobileAlt || initialSlide.label}
+                  width="280"
+                  height="606"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-auto rounded-xl block transition-opacity duration-300"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const showcase of document.querySelectorAll<HTMLElement>('[data-hero-showcase]')) {
+    if (showcase.dataset.heroReady === 'true') continue;
+    showcase.dataset.heroReady = 'true';
+
+    const video = showcase.querySelector<HTMLVideoElement>('[data-hero-video]');
+    const mobileImg = showcase.querySelector<HTMLImageElement>('[data-hero-mobile]');
+    const statusEl = showcase.querySelector<HTMLElement>('[data-hero-status]');
+    const buttons = Array.from(showcase.querySelectorAll<HTMLButtonElement>('[data-hero-switch]'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduced && video) {
+      video.removeAttribute('autoplay');
+      video.pause();
+    }
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const nextVideo = btn.dataset.video;
+        const nextPoster = btn.dataset.poster;
+        const nextMobile = btn.dataset.mobile;
+        const nextMobileAlt = btn.dataset.mobileAlt;
+        const nextStatus = btn.dataset.status;
+        const nextAlt = btn.dataset.alt;
+
+        for (const other of buttons) {
+          const isActive = other === btn;
+          other.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          other.classList.toggle('bg-[var(--pyon-primary)]', isActive);
+          other.classList.toggle('text-white', isActive);
+          other.classList.toggle('text-[var(--pyon-text-muted)]', !isActive);
+        }
+
+        if (statusEl && nextStatus) statusEl.textContent = nextStatus;
+
+        if (video && nextVideo && nextPoster) {
+          video.style.opacity = '0.35';
+          video.poster = nextPoster;
+          video.src = nextVideo;
+          if (nextAlt) video.setAttribute('aria-label', nextAlt);
+          video.load();
+          if (!reduced) video.play().catch(() => {});
+          window.setTimeout(() => {
+            video.style.opacity = '1';
+          }, 120);
+        }
+
+        if (mobileImg && nextMobile) {
+          mobileImg.style.opacity = '0.35';
+          mobileImg.src = nextMobile;
+          if (nextMobileAlt) mobileImg.alt = nextMobileAlt;
+          window.setTimeout(() => {
+            mobileImg.style.opacity = '1';
+          }, 120);
+        }
+      });
+    }
+  }
+</script>

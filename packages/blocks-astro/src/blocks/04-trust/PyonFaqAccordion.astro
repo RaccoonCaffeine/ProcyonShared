@@ -16,14 +16,14 @@ const isBusiness = variant === 'business';
   <div class="max-w-3xl mx-auto space-y-12 relative z-10">
     <div class="faq-header text-center space-y-4 pyon-reveal">
       {badge && (
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider">
+        <div data-pyon-bind="badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-xs font-bold uppercase tracking-wider">
           {badge}
         </div>
       )}
-      <h2 class="text-3xl md:text-5xl font-extrabold text-[var(--pyon-text-strong)] tracking-tight leading-tight">
+      <h2 data-pyon-bind="title" class="text-3xl md:text-5xl font-extrabold text-[var(--pyon-text-strong)] tracking-tight leading-tight">
         {title}
       </h2>
-      {subtitle && <p class="text-[var(--pyon-text-muted)] text-base leading-relaxed">{subtitle}</p>}
+      {subtitle && <p data-pyon-bind="subtitle" class="text-[var(--pyon-text-muted)] text-base leading-relaxed">{subtitle}</p>}
     </div>
 
     <div class="space-y-4 pyon-stagger">

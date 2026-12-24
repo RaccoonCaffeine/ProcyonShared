@@ -1,0 +1,299 @@
+---
+// @procyon/blocks-astro — PyonBeforeAfterGallery (Comparador antes/después + detalles + micro-loops)
+export interface BeforeAfterCase {
+  id: string;
+  category: string;
+  tabLabel: string;
+  title: string;
+  summary: string;
+  beforeImg: string;
+  beforeAlt?: string;
+  afterImg: string;
+  afterAlt?: string;
+}
+
+export interface Props {
+  content?: Record<string, unknown>;
+  block?: { anchorId?: string };
+}
+
+const { content = {}, block } = Astro.props;
+const id = (typeof content.anchor === 'string' && content.anchor) || block?.anchorId || 'trabajos';
+const kicker = String(content.kicker ?? 'Evidencia real');
+const title = String(content.title ?? 'Antes y después');
+const description = String(content.description ?? '');
+const badge = String(content.badge ?? '');
+const cases = Array.isArray(content.cases) ? (content.cases as BeforeAfterCase[]) : [];
+const initialCase = cases[0];
+const detailsTitle = String(content.detailsTitle ?? 'Detalles del trabajo');
+const detailsSubtitle = String(content.detailsSubtitle ?? '');
+const details = Array.isArray(content.details) ? (content.details as Array<Record<string, unknown>>) : [];
+const loops = Array.isArray(content.loops) ? (content.loops as Array<Record<string, unknown>>) : [];
+const galleryId = `pyon-gallery-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<section id={id} class="border-t border-[var(--pyon-border-subtle)] bg-[var(--pyon-bg-deep)]" data-pyon-before-after={galleryId}>
+  <div class="max-w-[1220px] mx-auto px-4 md:px-6 py-16 md:py-22 flex flex-col gap-12">
+    <div class="pyon-reveal flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="max-w-[64ch]">
+        {kicker && (
+          <p data-pyon-bind="kicker" class="m-0 text-xs font-mono font-medium uppercase tracking-[0.14em] text-[var(--pyon-accent)] mb-2">
+            {kicker}
+          </p>
+        )}
+        <h2 data-pyon-bind="title" class="m-0 text-[28px] md:text-[36px] font-extrabold tracking-[-0.025em] text-[var(--pyon-text-strong)] leading-tight">
+          {title}
+        </h2>
+        {description && (
+          <p data-pyon-bind="description" class="mt-3 mb-0 text-[15.5px] leading-[1.6] text-[var(--pyon-text-muted)]">
+            {description}
+          </p>
+        )}
+      </div>
+      {badge && (
+        <span
+          data-pyon-bind="badge"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--pyon-accent-soft)] border border-[var(--pyon-accent-border)] text-[var(--pyon-accent)] text-xs font-semibold w-fit shrink-0"
+        >
+          <span class="i-lucide-sparkles text-xs"></span>
+          {badge}
+        </span>
+      )}
+    </div>
+
+    {initialCase && (
+      <div class="pyon-reveal grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] gap-6 items-start">
+        <div class="rounded-2xl border border-[var(--pyon-border)] bg-[var(--pyon-surface)] overflow-hidden shadow-xl">
+          <div class="pyon-compare-stage bg-[#0b0c0f]" style="--compare-pos: 50%;" data-compare-stage>
+            <img
+              data-compare-after
+              src={initialCase.afterImg}
+              alt={initialCase.afterAlt || initialCase.title}
+              width="1200"
+              height="900"
+              loading="lazy"
+              class="pyon-compare-after"
+            />
+            <div class="pyon-compare-before-wrap">
+              <img
+                data-compare-before
+                src={initialCase.beforeImg}
+                alt={initialCase.beforeAlt || initialCase.title}
+                width="1200"
+                height="900"
+                loading="lazy"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <span class="absolute top-3 left-3 z-3 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-[11px] font-bold tracking-wide text-rose-300 backdrop-blur-sm">
+              ANTES
+            </span>
+            <span class="absolute top-3 right-3 z-3 px-2.5 py-1 rounded-full bg-black/75 border border-emerald-400/35 text-[11px] font-bold tracking-wide text-emerald-300 backdrop-blur-sm">
+              DESPUÉS
+            </span>
+
+            <input
+              data-compare-range
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Deslizar para comparar foto antes y después"
+              class="pyon-compare-range"
+            />
+            <div class="pyon-compare-divider" aria-hidden="true">
+              <span class="pyon-compare-handle">
+                <span class="i-lucide-move-horizontal text-base"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <p class="m-0 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--pyon-text-subtle)]">
+            Selecciona un caso real
+          </p>
+
+          <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5" role="group" aria-label="Casos antes y después">
+            {cases.map((item, idx) => (
+              <button
+                type="button"
+                data-case-btn={item.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class={`text-left rounded-xl border p-3.5 cursor-pointer flex flex-col gap-1 transition-colors ${
+                  idx === 0
+                    ? 'border-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] text-[var(--pyon-text-strong)]'
+                    : 'border-[var(--pyon-border)] bg-[var(--pyon-surface)] hover:border-[var(--pyon-accent-border)] text-[var(--pyon-text)]'
+                }`}
+              >
+                <span class="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[var(--pyon-accent)]">
+                  {item.category}
+                </span>
+                <span class="text-sm font-bold leading-snug">{item.tabLabel}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="mt-1 rounded-2xl border border-[var(--pyon-border)] bg-[var(--pyon-surface)] p-5 flex flex-col gap-1.5">
+            <p data-compare-category class="m-0 font-mono text-[11px] text-[var(--pyon-accent)] uppercase tracking-[0.1em]">
+              {initialCase.category}
+            </p>
+            <h3 data-compare-title class="m-0 text-[18px] font-bold text-[var(--pyon-text-strong)] leading-snug">
+              {initialCase.title}
+            </h3>
+            <p data-compare-summary class="m-0 text-[13.5px] leading-relaxed text-[var(--pyon-text-muted)]">
+              {initialCase.summary}
+            </p>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {details.length > 0 && (
+      <div class="flex flex-col gap-5">
+        <div class="pyon-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <h3 data-pyon-bind="detailsTitle" class="m-0 text-[20px] md:text-[24px] font-extrabold tracking-[-0.02em] text-[var(--pyon-text-strong)]">
+            {detailsTitle}
+          </h3>
+          {detailsSubtitle && (
+            <span data-pyon-bind="detailsSubtitle" class="text-xs font-mono text-[var(--pyon-text-subtle)]">
+              {detailsSubtitle}
+            </span>
+          )}
+        </div>
+
+        <div class="pyon-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          {details.map((detail) => (
+            <article class="pyon-reveal pyon-spotlight rounded-2xl border border-[var(--pyon-border)] bg-[var(--pyon-surface)] overflow-hidden flex flex-col hover:border-[var(--pyon-accent-border)]">
+              <div class="relative aspect-[4/3] overflow-hidden bg-[#0b0c0f]">
+                <img
+                  src={String(detail.image ?? '')}
+                  alt={String(detail.alt ?? detail.title ?? '')}
+                  width="1080"
+                  height="810"
+                  loading="lazy"
+                  class="w-full h-full object-cover object-center"
+                />
+                {detail.badge && (
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15 text-[10.5px] font-bold text-white backdrop-blur-sm">
+                    {String(detail.badge)}
+                  </span>
+                )}
+              </div>
+              <div class="p-4 flex flex-col gap-1.5 flex-1">
+                <h4 class="m-0 text-[15px] font-bold text-[var(--pyon-text-strong)] leading-snug">{String(detail.title ?? '')}</h4>
+                <p class="m-0 text-[12.5px] leading-relaxed text-[var(--pyon-text-muted)]">{String(detail.caption ?? '')}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {loops.length > 0 && (
+      <div class="pyon-reveal grid grid-cols-1 md:grid-cols-2 gap-5">
+        {loops.map((loop) => (
+          <article class="rounded-2xl border border-[var(--pyon-border)] bg-[var(--pyon-surface)] overflow-hidden flex flex-col">
+            <div class="relative aspect-[16/9] bg-[#0b0c0f] overflow-hidden">
+              <video
+                data-pyon-loop
+                poster={loop.poster ? String(loop.poster) : undefined}
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="metadata"
+                aria-label={String(loop.title ?? '')}
+                class="w-full h-full object-cover"
+              >
+                {loop.webm && <source src={String(loop.webm)} type="video/webm" />}
+                {loop.mp4 && <source src={String(loop.mp4)} type="video/mp4" />}
+              </video>
+              {loop.tag && (
+                <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-[10.5px] font-bold text-white backdrop-blur-sm">
+                  <span class="i-lucide-play text-[10px] text-[var(--pyon-accent)]"></span>
+                  {String(loop.tag)}
+                </span>
+              )}
+            </div>
+            <div class="px-5 py-4 flex flex-col gap-0.5">
+              <h4 class="m-0 text-[15.5px] font-bold text-[var(--pyon-text-strong)]">{String(loop.title ?? '')}</h4>
+              {loop.subtitle && <p class="m-0 text-xs text-[var(--pyon-text-muted)]">{String(loop.subtitle)}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <script type="application/json" data-cases-json is:inline set:html={JSON.stringify(cases)} />
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-pyon-before-after]')) {
+    if (root.dataset.baReady === 'true') continue;
+    root.dataset.baReady = 'true';
+
+    const stage = root.querySelector<HTMLElement>('[data-compare-stage]');
+    const range = root.querySelector<HTMLInputElement>('[data-compare-range]');
+    const beforeImg = root.querySelector<HTMLImageElement>('[data-compare-before]');
+    const afterImg = root.querySelector<HTMLImageElement>('[data-compare-after]');
+    const titleEl = root.querySelector<HTMLElement>('[data-compare-title]');
+    const categoryEl = root.querySelector<HTMLElement>('[data-compare-category]');
+    const summaryEl = root.querySelector<HTMLElement>('[data-compare-summary]');
+    const jsonEl = root.querySelector<HTMLScriptElement>('[data-cases-json]');
+
+    if (stage && range) {
+      const update = () => stage.style.setProperty('--compare-pos', `${range.value}%`);
+      range.addEventListener('input', update);
+      update();
+    }
+
+    if (jsonEl?.textContent && beforeImg && afterImg && titleEl && categoryEl && summaryEl) {
+      const cases = JSON.parse(jsonEl.textContent) as Array<Record<string, string>>;
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-case-btn]'));
+      for (const btn of buttons) {
+        btn.addEventListener('click', () => {
+          const selected = cases.find((c) => c.id === btn.dataset.caseBtn);
+          if (!selected) return;
+          beforeImg.src = selected.beforeImg || '';
+          beforeImg.alt = selected.beforeAlt || selected.title || '';
+          afterImg.src = selected.afterImg || '';
+          afterImg.alt = selected.afterAlt || selected.title || '';
+          titleEl.textContent = selected.title || '';
+          categoryEl.textContent = selected.category || '';
+          summaryEl.textContent = selected.summary || '';
+          if (range && stage) {
+            range.value = '50';
+            stage.style.setProperty('--compare-pos', '50%');
+          }
+          for (const b of buttons) {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'text-left rounded-xl border p-3.5 cursor-pointer flex flex-col gap-1 transition-colors border-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] text-[var(--pyon-text-strong)]'
+              : 'text-left rounded-xl border p-3.5 cursor-pointer flex flex-col gap-1 transition-colors border-[var(--pyon-border)] bg-[var(--pyon-surface)] hover:border-[var(--pyon-accent-border)] text-[var(--pyon-text)]';
+          }
+        });
+      }
+    }
+
+    const videos = Array.from(root.querySelectorAll<HTMLVideoElement>('[data-pyon-loop]'));
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const v of videos) v.pause();
+    } else if ('IntersectionObserver' in window && videos.length > 0) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const v = entry.target as HTMLVideoElement;
+            if (entry.isIntersecting && !document.hidden) v.play().catch(() => {});
+            else v.pause();
+          }
+        },
+        { threshold: 0.2 },
+      );
+      for (const v of videos) obs.observe(v);
+    }
+  }
+</script>

@@ -9,14 +9,14 @@ const topLabel = kicker || badge;
   <div class="pyon-reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
     <div class="max-w-[60ch]">
       {topLabel && (
-        <p class="m-0 text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[var(--pyon-primary)] mb-2">
+        <p data-pyon-bind="kicker" class="m-0 text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[var(--pyon-primary)] mb-2">
           {topLabel}
         </p>
       )}
-      <h2 class="m-0 text-[28px] md:text-[36px] font-extrabold tracking-[-0.025em] text-[var(--pyon-text-strong)] leading-tight">
+      <h2 data-pyon-bind="title" class="m-0 text-[28px] md:text-[36px] font-extrabold tracking-[-0.025em] text-[var(--pyon-text-strong)] leading-tight">
         {title}
       </h2>
-      {subtitle && <p class="mt-3 text-sm md:text-base text-[var(--pyon-text-muted)] leading-relaxed">{subtitle}</p>}
+      {subtitle && <p data-pyon-bind="subtitle" class="mt-3 text-sm md:text-base text-[var(--pyon-text-muted)] leading-relaxed">{subtitle}</p>}
     </div>
   </div>
 
