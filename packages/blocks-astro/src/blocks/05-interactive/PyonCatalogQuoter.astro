@@ -1,0 +1,917 @@
+---
+// @procyon/blocks-astro — PyonCatalogQuoter
+// Bloque universal multi-rubro (comida/hamburguesería, retail, servicios o paquetes)
+// Tokens 100% --pyon-*, cero dependencias JS externas, <dialog> nativo, live-sync en editor.
+const { variant = 'business', content = {}, block } = Astro.props;
+const {
+  kicker = 'Catálogo interactivo',
+  title = 'Explora nuestras opciones y arma tu pedido',
+  subtitle = '',
+  layoutStyle = 'menu-cards',
+  currencySymbol = '$',
+  showPrices = true,
+  allowQuantity = true,
+  showCategories = true,
+  enableQuoteCart = true,
+  whatsappNumber = '',
+  contactEmail = '',
+  ctaLabel = 'Enviar pedido / cotización',
+  taxNote = '',
+  items = [],
+} = content || {};
+
+const blockId = typeof block?.id === 'string' ? block.id : 'catalog-quoter';
+const safeItems = Array.isArray(items) ? items : [];
+const initialPayload = JSON.stringify({
+  blockId,
+  variant,
+  kicker,
+  title,
+  subtitle,
+  layoutStyle,
+  currencySymbol,
+  showPrices,
+  allowQuantity,
+  showCategories,
+  enableQuoteCart,
+  whatsappNumber,
+  contactEmail,
+  ctaLabel,
+  taxNote,
+  items: safeItems,
+}).replace(/</g, '\\u003c');
+
+const categories = Array.from(
+  new Set(
+    safeItems
+      .filter((it: any) => it && it.available !== false)
+      .map((it: any) => String(it.category || 'General').trim() || 'General'),
+  ),
+);
+
+const formatPrice = (val: unknown) => {
+  const num = Number(val ?? 0);
+  if (!Number.isFinite(num)) return `${currencySymbol}0`;
+  return `${currencySymbol}${Math.round(num).toLocaleString('es-CL')}`;
+};
+---
+
+<section
+  class="pyon-cq-section px-5 md:px-10 py-14 md:py-20 bg-[var(--pyon-bg)] border-b border-[var(--pyon-border)]"
+  data-pyon-catalog-quoter
+  data-pyon-cq-block-id={blockId}
+  data-pyon-cq-style={layoutStyle}
+>
+  <script type="application/json" data-pyon-cq-data set:html={initialPayload}></script>
+
+  <div class="max-w-6xl mx-auto space-y-8">
+    {/* Encabezado */}
+    <header class="text-center max-w-2xl mx-auto space-y-3">
+      {kicker && (
+        <span
+          data-pyon-bind="kicker"
+          class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-wider bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)]"
+        >
+          {kicker}
+        </span>
+      )}
+      <h2
+        data-pyon-bind="title"
+        class="text-3xl md:text-4xl font-bold tracking-tight text-[var(--pyon-text-strong)] leading-tight"
+      >
+        {title}
+      </h2>
+      {subtitle && (
+        <p
+          data-pyon-bind="subtitle"
+          class="text-sm md:text-base text-[var(--pyon-text-muted)] leading-relaxed"
+        >
+          {subtitle}
+        </p>
+      )}
+    </header>
+
+    {/* Filtro por categorías (hidratado por JS vanilla) */}
+    <div
+      data-pyon-cq-categories
+      class={showCategories && categories.length > 1 ? 'flex flex-wrap justify-center gap-2' : 'hidden'}
+      role="tablist"
+      aria-label="Filtrar por categoría"
+    >
+      <button
+        type="button"
+        data-cq-cat="all"
+        class="pyon-cq-pill is-active"
+      >
+        Todos
+      </button>
+      {categories.map((cat) => (
+        <button type="button" data-cq-cat={cat} class="pyon-cq-pill">
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    {/* Listado de ítems (SSR inicial + re-render en vivo) */}
+    <div
+      data-pyon-cq-grid
+      class={
+        layoutStyle === 'service-list'
+          ? 'flex flex-col gap-3 max-w-4xl mx-auto'
+          : layoutStyle === 'bento-grid'
+            ? 'grid grid-cols-1 md:grid-cols-3 gap-5'
+            : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
+      }
+    >
+      {safeItems
+        .filter((it: any) => it && it.available !== false)
+        .map((it: any, idx: number) => {
+          const itemId = String(it.id || `cq-item-${idx}`);
+          const isOffer = Boolean(it.isOffer);
+          const comparePrice = Number(it.compareAtPrice || 0);
+          const currentPrice = Number(it.price || 0);
+          const showStrikethrough = isOffer && comparePrice > currentPrice;
+          const badgeText = String(it.offerLabel || '').trim() || 'Oferta';
+          const isFeatured = Boolean(it.featured);
+
+          if (layoutStyle === 'service-list') {
+            return (
+              <article
+                class="pyon-cq-row"
+                data-cq-item-id={itemId}
+                data-cq-item-cat={it.category || 'General'}
+              >
+                <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                  {it.image_url && (
+                    <img
+                      src={it.image_url}
+                      alt={it.name || 'Servicio'}
+                      loading="lazy"
+                      decoding="async"
+                      class="w-16 h-16 rounded-xl object-cover border border-[var(--pyon-border)] flex-shrink-0"
+                    />
+                  )}
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-mono text-[var(--pyon-text-muted)]">
+                        {it.category || 'General'}
+                      </span>
+                      {it.duration && (
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[var(--pyon-surface-alt)] text-[var(--pyon-text-muted)]">
+                          {it.duration}
+                        </span>
+                      )}
+                      {isOffer && <span class="pyon-cq-offer-badge">{badgeText}</span>}
+                    </div>
+                    <h3 class="text-base font-semibold text-[var(--pyon-text-strong)] truncate">
+                      {it.name}
+                    </h3>
+                    {it.shortDescription && (
+                      <p class="text-xs text-[var(--pyon-text-muted)] line-clamp-2">
+                        {it.shortDescription}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 flex-shrink-0">
+                  {showPrices && (
+                    <div class="text-right">
+                      {showStrikethrough && (
+                        <del class="block text-[11px] font-mono text-[var(--pyon-text-muted)]">
+                          {formatPrice(comparePrice)}
+                        </del>
+                      )}
+                      <span class="text-base font-bold font-mono text-[var(--pyon-accent)]">
+                        {formatPrice(currentPrice)}
+                      </span>
+                    </div>
+                  )}
+                  <div class="flex items-center gap-1.5">
+                    {it.fullDescription && (
+                      <button type="button" class="pyon-cq-detail-btn" data-cq-detail={itemId}>
+                        Detalle
+                      </button>
+                    )}
+                    {enableQuoteCart && (
+                      <button type="button" class="pyon-cq-add-btn" data-cq-add={itemId}>
+                        Agregar
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          }
+
+          return (
+            <article
+              class={`pyon-cq-card ${layoutStyle === 'bento-grid' && isFeatured ? 'md:col-span-2' : ''}`}
+              data-cq-item-id={itemId}
+              data-cq-item-cat={it.category || 'General'}
+            >
+              <div class="pyon-cq-media">
+                {it.image_url ? (
+                  <img
+                    src={it.image_url}
+                    alt={it.name || 'Producto'}
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div class="pyon-cq-media-placeholder">
+                    <span>{it.category || 'Opción'}</span>
+                  </div>
+                )}
+                <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+                  {isOffer && <span class="pyon-cq-offer-badge">{badgeText}</span>}
+                  {isFeatured && !isOffer && (
+                    <span class="pyon-cq-featured-badge">Destacado</span>
+                  )}
+                </div>
+              </div>
+
+              <div class="p-4 flex flex-col flex-1 gap-3">
+                <div class="space-y-1 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono text-[var(--pyon-text-muted)]">
+                      {it.category || 'General'}
+                    </span>
+                    {it.duration && (
+                      <span class="text-[10px] font-mono text-[var(--pyon-text-muted)]">
+                        {it.duration}
+                      </span>
+                    )}
+                  </div>
+                  <h3 class="text-base font-bold text-[var(--pyon-text-strong)] leading-snug">
+                    {it.name}
+                  </h3>
+                  {it.shortDescription && (
+                    <p class="text-xs text-[var(--pyon-text-muted)] leading-relaxed">
+                      {it.shortDescription}
+                    </p>
+                  )}
+                </div>
+
+                <div class="flex items-end justify-between gap-2 pt-2 border-t border-[var(--pyon-border)]">
+                  {showPrices ? (
+                    <div>
+                      {showStrikethrough && (
+                        <del class="block text-[11px] font-mono text-[var(--pyon-text-muted)]">
+                          {formatPrice(comparePrice)}
+                        </del>
+                      )}
+                      <span class="text-lg font-extrabold font-mono text-[var(--pyon-accent)]">
+                        {formatPrice(currentPrice)}
+                      </span>
+                    </div>
+                  ) : (
+                    <span />
+                  )}
+
+                  <div class="flex items-center gap-1.5">
+                    {it.fullDescription && (
+                      <button type="button" class="pyon-cq-detail-btn" data-cq-detail={itemId}>
+                        Ver más
+                      </button>
+                    )}
+                    {enableQuoteCart && (
+                      <button type="button" class="pyon-cq-add-btn" data-cq-add={itemId}>
+                        Agregar
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+    </div>
+
+    {/* Barra resumen de carrito / cotizador */}
+    {enableQuoteCart && (
+      <div
+        data-pyon-cq-cart
+        class="pyon-cq-cart hidden"
+        aria-live="polite"
+      ></div>
+    )}
+
+    {taxNote && (
+      <p
+        data-pyon-bind="taxNote"
+        class="text-center text-xs text-[var(--pyon-text-muted)]"
+      >
+        {taxNote}
+      </p>
+    )}
+  </div>
+
+  {/* Modal nativo <dialog> para detalle / ingredientes */}
+  <dialog data-pyon-cq-dialog class="pyon-cq-dialog">
+    <div data-pyon-cq-dialog-body></div>
+  </dialog>
+</section>
+
+<style>
+  .pyon-cq-pill {
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--pyon-surface);
+    color: var(--pyon-text-muted);
+    border: 1px solid var(--pyon-border);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .pyon-cq-pill:hover {
+    color: var(--pyon-text-strong);
+    border-color: var(--pyon-primary);
+  }
+  .pyon-cq-pill.is-active {
+    background: var(--pyon-primary);
+    color: #fff;
+    border-color: var(--pyon-primary);
+  }
+
+  .pyon-cq-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--pyon-radius-card, 14px);
+    background: var(--pyon-surface);
+    border: 1px solid var(--pyon-border);
+    overflow: hidden;
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+  .pyon-cq-card:hover {
+    border-color: var(--pyon-primary);
+    transform: translateY(-2px);
+  }
+  .pyon-cq-card.is-paused,
+  .pyon-cq-row.is-paused {
+    opacity: 0.55;
+    filter: grayscale(0.4);
+  }
+
+  .pyon-cq-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--pyon-surface-alt);
+  }
+  .pyon-cq-media-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--pyon-text-muted);
+    background: linear-gradient(135deg, var(--pyon-primary-soft), var(--pyon-surface-alt));
+  }
+
+  .pyon-cq-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--pyon-radius-card, 14px);
+    background: var(--pyon-surface);
+    border: 1px solid var(--pyon-border);
+    transition: border-color 160ms ease;
+  }
+  .pyon-cq-row:hover {
+    border-color: var(--pyon-primary);
+  }
+
+  .pyon-cq-offer-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--pyon-accent);
+    color: #09090b;
+  }
+  .pyon-cq-featured-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--pyon-primary);
+    color: #fff;
+  }
+
+  .pyon-cq-detail-btn {
+    height: 2rem;
+    padding: 0 0.7rem;
+    border-radius: var(--pyon-radius-button, 10px);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--pyon-text-strong);
+    border: 1px solid var(--pyon-border);
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .pyon-cq-detail-btn:hover {
+    border-color: var(--pyon-primary);
+    background: var(--pyon-primary-soft);
+  }
+
+  .pyon-cq-add-btn {
+    height: 2rem;
+    padding: 0 0.85rem;
+    border-radius: var(--pyon-radius-button, 10px);
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--pyon-primary);
+    color: #fff;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 120ms ease;
+  }
+  .pyon-cq-add-btn:hover {
+    background: var(--pyon-primary-hover, var(--pyon-primary));
+  }
+  .pyon-cq-add-btn:active {
+    transform: scale(0.97);
+  }
+
+  .pyon-cq-stepper {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    border-radius: var(--pyon-radius-button, 10px);
+    border: 1px solid var(--pyon-primary);
+    background: var(--pyon-primary-soft);
+    overflow: hidden;
+  }
+  .pyon-cq-stepper button {
+    width: 1.75rem;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    color: var(--pyon-text-strong);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .pyon-cq-stepper span {
+    min-width: 1.5rem;
+    text-align: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--pyon-text-strong);
+  }
+
+  .pyon-cq-cart {
+    border-radius: var(--pyon-radius-card, 14px);
+    background: var(--pyon-surface);
+    border: 1.5px solid var(--pyon-primary);
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  }
+  .pyon-cq-cart.hidden {
+    display: none;
+  }
+
+  .pyon-cq-dialog {
+    max-width: min(560px, calc(100vw - 2rem));
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--pyon-border);
+    border-radius: 16px;
+    background: var(--pyon-surface);
+    color: var(--pyon-text-strong);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+  .pyon-cq-dialog::backdrop {
+    background: rgba(5, 5, 7, 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  .pyon-cq-send-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.35rem;
+    padding: 0 1rem;
+    border-radius: var(--pyon-radius-button, 10px);
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid var(--pyon-border);
+    background: var(--pyon-surface-alt);
+    color: var(--pyon-text-strong);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pyon-cq-send-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.35rem;
+    padding: 0 1.15rem;
+    border-radius: var(--pyon-radius-button, 10px);
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 0;
+    background: var(--pyon-primary);
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pyon-cq-card,
+    .pyon-cq-row,
+    .pyon-cq-pill,
+    .pyon-cq-add-btn,
+    .pyon-cq-detail-btn {
+      transition: none;
+    }
+    .pyon-cq-card:hover {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  function escHtml(v: unknown): string {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function setupCatalogQuoter(root: HTMLElement) {
+    if (root.dataset.pyonCqInit === 'true') return;
+    root.dataset.pyonCqInit = 'true';
+
+    const dataEl = root.querySelector<HTMLScriptElement>('[data-pyon-cq-data]');
+    const catEl = root.querySelector<HTMLElement>('[data-pyon-cq-categories]');
+    const gridEl = root.querySelector<HTMLElement>('[data-pyon-cq-grid]');
+    const cartEl = root.querySelector<HTMLElement>('[data-pyon-cq-cart]');
+    const dialog = root.querySelector<HTMLDialogElement>('[data-pyon-cq-dialog]');
+    const dialogBody = root.querySelector<HTMLElement>('[data-pyon-cq-dialog-body]');
+
+    if (!dataEl || !gridEl) return;
+
+    let state: Record<string, any> = {};
+    try {
+      state = JSON.parse(dataEl.textContent || '{}');
+    } catch {
+      state = {};
+    }
+
+    let activeCategory = 'all';
+    const quantities = new Map<string, number>();
+
+    const isPreview = () => document.documentElement.dataset.pyonPreview === 'true';
+
+    const getItems = (): Array<Record<string, any>> => {
+      const raw = Array.isArray(state.items) ? state.items : [];
+      return raw.map((it, idx) => ({
+        ...it,
+        _id: String(it.id || `cq-item-${idx}`),
+        _cat: String(it.category || 'General').trim() || 'General',
+        _price: Number.isFinite(Number(it.price)) ? Number(it.price) : 0,
+        _compare: Number.isFinite(Number(it.compareAtPrice)) ? Number(it.compareAtPrice) : 0,
+      }));
+    };
+
+    const fmt = (n: number) => {
+      const sym = String(state.currencySymbol || '$');
+      return `${sym}${Math.round(n).toLocaleString('es-CL')}`;
+    };
+
+    const renderCategories = (items: Array<Record<string, any>>) => {
+      if (!catEl) return;
+      const visibleItems = isPreview() ? items : items.filter((it) => it.available !== false);
+      const cats = Array.from(new Set(visibleItems.map((it) => it._cat)));
+      if (!state.showCategories || cats.length <= 1) {
+        catEl.className = 'hidden';
+        return;
+      }
+      if (activeCategory !== 'all' && !cats.includes(activeCategory)) {
+        activeCategory = 'all';
+      }
+      catEl.className = 'flex flex-wrap justify-center gap-2';
+      catEl.innerHTML = [
+        `<button type="button" data-cq-cat="all" class="pyon-cq-pill ${activeCategory === 'all' ? 'is-active' : ''}">Todos</button>`,
+        ...cats.map(
+          (c) =>
+            `<button type="button" data-cq-cat="${escHtml(c)}" class="pyon-cq-pill ${activeCategory === c ? 'is-active' : ''}">${escHtml(c)}</button>`,
+        ),
+      ].join('');
+    };
+
+    const renderActionControls = (item: Record<string, any>) => {
+      const id = item._id;
+      const qty = quantities.get(id) || 0;
+      const paused = item.available === false;
+      const detailBtn = item.fullDescription
+        ? `<button type="button" class="pyon-cq-detail-btn" data-cq-detail="${escHtml(id)}">${state.layoutStyle === 'service-list' ? 'Detalle' : 'Ver más'}</button>`
+        : '';
+
+      if (!state.enableQuoteCart || paused) {
+        return detailBtn;
+      }
+
+      if (qty > 0 && state.allowQuantity !== false) {
+        return `${detailBtn}<div class="pyon-cq-stepper"><button type="button" data-cq-dec="${escHtml(id)}" aria-label="Quitar uno">−</button><span>${qty}</span><button type="button" data-cq-inc="${escHtml(id)}" aria-label="Sumar uno">+</button></div>`;
+      }
+
+      const label = qty > 0 ? 'Quitar' : 'Agregar';
+      return `${detailBtn}<button type="button" class="pyon-cq-add-btn" data-cq-add="${escHtml(id)}">${label}</button>`;
+    };
+
+    const renderGrid = (items: Array<Record<string, any>>) => {
+      const style = String(state.layoutStyle || 'menu-cards');
+      root.dataset.pyonCqStyle = style;
+
+      if (style === 'service-list') {
+        gridEl.className = 'flex flex-col gap-3 max-w-4xl mx-auto';
+      } else if (style === 'bento-grid') {
+        gridEl.className = 'grid grid-cols-1 md:grid-cols-3 gap-5';
+      } else {
+        gridEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5';
+      }
+
+      const visible = items
+        .filter((it) => isPreview() || it.available !== false)
+        .filter((it) => activeCategory === 'all' || it._cat === activeCategory);
+
+      gridEl.innerHTML = visible
+        .map((it) => {
+          const paused = it.available === false;
+          const isOffer = Boolean(it.isOffer);
+          const showDel = isOffer && it._compare > it._price;
+          const offerText = String(it.offerLabel || '').trim() || 'Oferta';
+          const priceHtml = state.showPrices
+            ? `<div>${showDel ? `<del style="display:block;font-size:11px;font-family:var(--font-mono,monospace);color:var(--pyon-text-muted)">${escHtml(fmt(it._compare))}</del>` : ''}<span style="font-size:${style === 'service-list' ? '1rem' : '1.15rem'};font-weight:800;font-family:var(--font-mono,monospace);color:var(--pyon-accent)">${escHtml(fmt(it._price))}</span></div>`
+            : '<span></span>';
+
+          if (style === 'service-list') {
+            return `<article class="pyon-cq-row ${paused ? 'is-paused' : ''}" data-cq-item-id="${escHtml(it._id)}">
+              <div style="display:flex;align-items:flex-start;gap:0.85rem;flex:1;min-width:0">
+                ${it.image_url ? `<img src="${escHtml(it.image_url)}" alt="${escHtml(it.name)}" loading="lazy" decoding="async" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--pyon-border);flex-shrink:0" />` : ''}
+                <div style="min-width:0;flex:1">
+                  <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin-bottom:0.2rem">
+                    <span style="font-size:11px;font-family:var(--font-mono,monospace);color:var(--pyon-text-muted)">${escHtml(it._cat)}</span>
+                    ${it.duration ? `<span style="font-size:10px;font-family:var(--font-mono,monospace);padding:2px 8px;border-radius:999px;background:var(--pyon-surface-alt);color:var(--pyon-text-muted)">${escHtml(it.duration)}</span>` : ''}
+                    ${isOffer ? `<span class="pyon-cq-offer-badge">${escHtml(offerText)}</span>` : ''}
+                    ${paused ? '<span class="pyon-cq-detail-btn" style="height:auto;padding:2px 6px;font-size:10px">No disponible</span>' : ''}
+                  </div>
+                  <h3 style="font-size:1rem;font-weight:700;color:var(--pyon-text-strong)">${escHtml(it.name)}</h3>
+                  ${it.shortDescription ? `<p style="font-size:0.78rem;color:var(--pyon-text-muted);margin-top:0.2rem">${escHtml(it.shortDescription)}</p>` : ''}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.75rem;flex-shrink:0">
+                <div style="text-align:right">${priceHtml}</div>
+                <div style="display:flex;align-items:center;gap:0.4rem">${renderActionControls(it)}</div>
+              </div>
+            </article>`;
+          }
+
+          return `<article class="pyon-cq-card ${style === 'bento-grid' && it.featured ? 'md:col-span-2' : ''} ${paused ? 'is-paused' : ''}" data-cq-item-id="${escHtml(it._id)}">
+            <div class="pyon-cq-media">
+              ${it.image_url ? `<img src="${escHtml(it.image_url)}" alt="${escHtml(it.name)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" />` : `<div class="pyon-cq-media-placeholder"><span>${escHtml(it._cat)}</span></div>`}
+              <div style="position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px">
+                ${isOffer ? `<span class="pyon-cq-offer-badge">${escHtml(offerText)}</span>` : ''}
+                ${it.featured && !isOffer ? '<span class="pyon-cq-featured-badge">Destacado</span>' : ''}
+                ${paused ? '<span class="pyon-cq-featured-badge" style="background:#52525b">Pausado</span>' : ''}
+              </div>
+            </div>
+            <div style="padding:1rem;display:flex;flex-direction:column;flex:1;gap:0.75rem">
+              <div style="flex:1">
+                <div style="display:flex;justify-content:space-between;gap:0.5rem;font-size:11px;font-family:var(--font-mono,monospace);color:var(--pyon-text-muted)">
+                  <span>${escHtml(it._cat)}</span>
+                  ${it.duration ? `<span>${escHtml(it.duration)}</span>` : ''}
+                </div>
+                <h3 style="font-size:1rem;font-weight:700;color:var(--pyon-text-strong);margin-top:0.25rem">${escHtml(it.name)}</h3>
+                ${it.shortDescription ? `<p style="font-size:0.78rem;color:var(--pyon-text-muted);margin-top:0.25rem;line-height:1.5">${escHtml(it.shortDescription)}</p>` : ''}
+              </div>
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:0.5rem;padding-top:0.65rem;border-top:1px solid var(--pyon-border)">
+                ${priceHtml}
+                <div style="display:flex;align-items:center;gap:0.4rem">${renderActionControls(it)}</div>
+              </div>
+            </div>
+          </article>`;
+        })
+        .join('');
+    };
+
+    const renderCart = (items: Array<Record<string, any>>) => {
+      if (!cartEl) return;
+      if (!state.enableQuoteCart) {
+        cartEl.className = 'pyon-cq-cart hidden';
+        return;
+      }
+
+      const selected = items
+        .map((it) => ({ item: it, qty: quantities.get(it._id) || 0 }))
+        .filter((entry) => entry.qty > 0 && entry.item.available !== false);
+
+      if (selected.length === 0) {
+        cartEl.className = 'pyon-cq-cart hidden';
+        return;
+      }
+
+      const totalCount = selected.reduce((sum, e) => sum + e.qty, 0);
+      const totalPrice = selected.reduce((sum, e) => sum + e.qty * e.item._price, 0);
+      const lines = selected.map(
+        (e) => `- ${e.qty}× ${e.item.name}${state.showPrices ? ` (${fmt(e.qty * e.item._price)})` : ''}`,
+      );
+      const message = [
+        `Hola, quiero cotizar / pedir:`,
+        ...lines,
+        state.showPrices ? `\nTotal estimado: ${fmt(totalPrice)}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const waDigits = String(state.whatsappNumber || '').replace(/\D+/g, '');
+      const email = String(state.contactEmail || '').trim();
+      const ctaLabel = String(state.ctaLabel || 'Enviar pedido / cotización');
+
+      const buttons: string[] = [];
+      if (waDigits) {
+        buttons.push(
+          `<a class="pyon-cq-send-primary" href="https://wa.me/${waDigits}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">${escHtml(ctaLabel)}</a>`,
+        );
+      }
+      if (email) {
+        const subject = encodeURIComponent(`Pedido / Cotización (${totalCount} ítems)`);
+        const body = encodeURIComponent(message);
+        buttons.push(
+          `<a class="${waDigits ? 'pyon-cq-send-secondary' : 'pyon-cq-send-primary'}" href="mailto:${escHtml(email)}?subject=${subject}&body=${body}">Enviar por correo</a>`,
+        );
+      }
+      if (!waDigits && !email) {
+        buttons.push(
+          `<button type="button" class="pyon-cq-send-primary" data-cq-copy="true">Copiar resumen</button>`,
+        );
+      }
+      buttons.push(`<button type="button" class="pyon-cq-send-secondary" data-cq-clear="true">Limpiar</button>`);
+
+      cartEl.className = 'pyon-cq-cart';
+      cartEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:4px">
+        <p style="font-size:0.78rem;color:var(--pyon-text-muted);font-family:var(--font-mono,monospace)">${totalCount} ${totalCount === 1 ? 'ítem seleccionado' : 'ítems seleccionados'}</p>
+        ${state.showPrices ? `<p style="font-size:1.35rem;font-weight:800;font-family:var(--font-mono,monospace);color:var(--pyon-text-strong)">Total: ${escHtml(fmt(totalPrice))}</p>` : ''}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">${buttons.join('')}</div>`;
+      cartEl.dataset.cqSummaryText = message;
+    };
+
+    const renderAll = () => {
+      const items = getItems();
+      renderCategories(items);
+      renderGrid(items);
+      renderCart(items);
+    };
+
+    const openDetail = (itemId: string) => {
+      if (!dialog || !dialogBody) return;
+      const item = getItems().find((it) => it._id === itemId);
+      if (!item) return;
+      const isOffer = Boolean(item.isOffer);
+      const showDel = isOffer && item._compare > item._price;
+      dialogBody.innerHTML = `
+        ${item.image_url ? `<img src="${escHtml(item.image_url)}" alt="${escHtml(item.name)}" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block" />` : ''}
+        <div style="padding:1.25rem;display:flex;flex-direction:column;gap:0.8rem">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem">
+            <div>
+              <span style="font-size:11px;font-family:var(--font-mono,monospace);color:var(--pyon-text-muted)">${escHtml(item._cat)}${item.duration ? ` · ${escHtml(item.duration)}` : ''}</span>
+              <h3 style="font-size:1.25rem;font-weight:800;color:var(--pyon-text-strong);margin-top:0.15rem">${escHtml(item.name)}</h3>
+            </div>
+            <button type="button" data-cq-close-dialog class="pyon-cq-detail-btn" aria-label="Cerrar detalle">✕</button>
+          </div>
+          ${item.fullDescription ? `<p style="font-size:0.9rem;line-height:1.6;color:var(--pyon-text-muted);white-space:pre-line">${escHtml(item.fullDescription)}</p>` : ''}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:0.75rem;border-top:1px solid var(--pyon-border)">
+            ${state.showPrices ? `<div>${showDel ? `<del style="display:block;font-size:12px;font-family:var(--font-mono,monospace);color:var(--pyon-text-muted)">${escHtml(fmt(item._compare))}</del>` : ''}<span style="font-size:1.35rem;font-weight:800;font-family:var(--font-mono,monospace);color:var(--pyon-accent)">${escHtml(fmt(item._price))}</span></div>` : '<span></span>'}
+            ${state.enableQuoteCart && item.available !== false ? `<button type="button" class="pyon-cq-send-primary" data-cq-add-modal="${escHtml(item._id)}">Agregar al pedido</button>` : ''}
+          </div>
+        </div>
+      `;
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+    };
+
+    root.addEventListener('click', (ev) => {
+      const target = ev.target;
+      if (!(target instanceof Element)) return;
+
+      const catBtn = target.closest<HTMLElement>('[data-cq-cat]');
+      if (catBtn) {
+        activeCategory = catBtn.dataset.cqCat || 'all';
+        renderAll();
+        return;
+      }
+
+      const addBtn = target.closest<HTMLElement>('[data-cq-add]');
+      if (addBtn) {
+        const id = addBtn.dataset.cqAdd || '';
+        const current = quantities.get(id) || 0;
+        if (state.allowQuantity === false) {
+          quantities.set(id, current > 0 ? 0 : 1);
+        } else {
+          quantities.set(id, current + 1);
+        }
+        renderAll();
+        return;
+      }
+
+      const incBtn = target.closest<HTMLElement>('[data-cq-inc]');
+      if (incBtn) {
+        const id = incBtn.dataset.cqInc || '';
+        quantities.set(id, (quantities.get(id) || 0) + 1);
+        renderAll();
+        return;
+      }
+
+      const decBtn = target.closest<HTMLElement>('[data-cq-dec]');
+      if (decBtn) {
+        const id = decBtn.dataset.cqDec || '';
+        const next = Math.max(0, (quantities.get(id) || 0) - 1);
+        if (next === 0) quantities.delete(id);
+        else quantities.set(id, next);
+        renderAll();
+        return;
+      }
+
+      const detailBtn = target.closest<HTMLElement>('[data-cq-detail]');
+      if (detailBtn) {
+        openDetail(detailBtn.dataset.cqDetail || '');
+        return;
+      }
+
+      const addModalBtn = target.closest<HTMLElement>('[data-cq-add-modal]');
+      if (addModalBtn) {
+        const id = addModalBtn.dataset.cqAddModal || '';
+        quantities.set(id, (quantities.get(id) || 0) + 1);
+        dialog?.close();
+        renderAll();
+        return;
+      }
+
+      if (target.closest('[data-cq-close-dialog]')) {
+        dialog?.close();
+        return;
+      }
+
+      if (target.closest('[data-cq-clear]')) {
+        quantities.clear();
+        renderAll();
+        return;
+      }
+
+      if (target.closest('[data-cq-copy]') && cartEl?.dataset.cqSummaryText) {
+        navigator.clipboard?.writeText(cartEl.dataset.cqSummaryText).catch(() => {});
+      }
+    });
+
+    dialog?.addEventListener('click', (ev) => {
+      if (ev.target === dialog) dialog.close();
+    });
+
+    // Live-sync en caliente desde ProcyonDashboard vía PyonPreviewBridge
+    window.addEventListener('pyon:blocks-synced', (ev) => {
+      const detail = (ev as CustomEvent<{ blocks?: Array<{ id: string; contenido?: Record<string, any> }> }>).detail;
+      const wrapper = root.closest<HTMLElement>('[data-pyon-block-id]');
+      const myId = wrapper?.dataset.pyonBlockId || root.dataset.pyonCqBlockId;
+      const match = detail?.blocks?.find((b) => b.id === myId);
+      if (match?.contenido) {
+        state = { ...state, ...match.contenido };
+        renderAll();
+      }
+    });
+
+    renderAll();
+  }
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-pyon-catalog-quoter]')) {
+    setupCatalogQuoter(el);
+  }
+</script>

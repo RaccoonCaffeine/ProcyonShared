@@ -14,6 +14,7 @@ import PyonCTASection from './04-trust/PyonCTASection.astro';
 import PyonFaqAccordion from './04-trust/PyonFaqAccordion.astro';
 import PyonFaqWithCta from './04-trust/PyonFaqWithCta.astro';
 import PyonInfiniteTicker from './04-trust/PyonInfiniteTicker.astro';
+import PyonCatalogQuoter from './05-interactive/PyonCatalogQuoter.astro';
 
 export type PyonAstroBlockComponent = (_props: Record<string, unknown>) => unknown;
 
@@ -42,4 +43,6 @@ export const PYON_STANDARD_BLOCKS: Record<string, PyonAstroBlockComponent> = {
   ProcyonFaqSection: PyonFaqWithCta,
   ContactInfo: PyonContactInfo,
   CTASection: PyonCTASection,
+  CatalogQuoter: PyonCatalogQuoter,
+  PyonCatalogQuoter,
 };

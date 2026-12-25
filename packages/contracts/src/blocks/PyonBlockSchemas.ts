@@ -214,3 +214,38 @@ export const PyonCTASectionSchema = z.object({
   primary_cta: PyonCtaSchema,
   secondary_cta: PyonCtaSchema.optional(),
 });
+
+export const PyonCatalogQuoterItemSchema = z.object({
+  id: z.string().optional(),
+  name: z.string(),
+  category: z.string().default('General'),
+  price: z.number().min(0).default(0),
+  compareAtPrice: z.number().min(0).optional(),
+  isOffer: z.boolean().default(false),
+  offerLabel: z.string().optional(),
+  image_url: z.string().optional(),
+  shortDescription: z.string().optional(),
+  fullDescription: z.string().optional(),
+  duration: z.string().optional(),
+  available: z.boolean().default(true),
+  featured: z.boolean().default(false),
+});
+export type PyonCatalogQuoterItem = z.infer<typeof PyonCatalogQuoterItemSchema>;
+
+export const PyonCatalogQuoterSchema = z.object({
+  kicker: z.string().optional(),
+  title: z.string(),
+  subtitle: z.string().optional(),
+  layoutStyle: z.enum(['menu-cards', 'service-list', 'bento-grid']).default('menu-cards'),
+  currencySymbol: z.string().default('$'),
+  showPrices: z.boolean().default(true),
+  allowQuantity: z.boolean().default(true),
+  showCategories: z.boolean().default(true),
+  enableQuoteCart: z.boolean().default(true),
+  whatsappNumber: z.string().optional(),
+  contactEmail: z.string().optional(),
+  ctaLabel: z.string().default('Enviar pedido / cotización'),
+  taxNote: z.string().optional(),
+  items: z.array(PyonCatalogQuoterItemSchema).default([]),
+});
+export type PyonCatalogQuoter = z.infer<typeof PyonCatalogQuoterSchema>;
