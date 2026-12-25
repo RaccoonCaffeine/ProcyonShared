@@ -85,14 +85,14 @@ const criteriaRows = [
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                   {item.tag && (
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] border border-[var(--pyon-accent-border)] px-2.5 py-1 rounded-full leading-snug">
+                    <span data-pyon-bind={`items.${idx}.tag`} class="text-[11px] font-bold uppercase tracking-wider text-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] border border-[var(--pyon-accent-border)] px-2.5 py-1 rounded-full leading-snug">
                       {item.tag}
                     </span>
                   )}
                   {item.isPopular && (
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[var(--pyon-warning)] text-white shadow-xs">
                       <span class="i-lucide-sparkles text-[10px]"></span>
-                      {item.popularBadge || 'Más Solicitado'}
+                      <span data-pyon-bind={`items.${idx}.popularBadge`}>{item.popularBadge || 'Más Solicitado'}</span>
                     </span>
                   )}
                 </div>
@@ -105,11 +105,12 @@ const criteriaRows = [
               </div>
 
               <h3
+                data-pyon-bind={`items.${idx}.title`}
                 class={`font-bold text-[var(--pyon-text-strong)] group-hover:text-[var(--pyon-primary)] transition-colors ${isLarge ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl'}`}
               >
                 {item.title}
               </h3>
-              <p class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{item.description}</p>
+              <p data-pyon-bind={`items.${idx}.description`} class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{item.description}</p>
 
               {item.modal?.comparison?.cardHint && (
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] text-[var(--pyon-primary)] text-[11px] font-bold">
@@ -125,7 +126,7 @@ const criteriaRows = [
                   <span>{item.modal?.cardCtaLabel || 'Conocer cobertura y detalles'}</span>
                   <span class="i-lucide-arrow-right text-xs transition-transform group-hover:translate-x-1"></span>
                 </span>
-                <span class="text-[11px] text-[var(--pyon-text-subtle)] font-medium shrink-0">
+                <span data-pyon-bind={`items.${idx}.footerHint`} class="text-[11px] text-[var(--pyon-text-subtle)] font-medium shrink-0">
                   {item.footerHint || 'Asesoría directa'}
                 </span>
               </div>

@@ -56,13 +56,13 @@ const isBusiness = variant === 'business';
                     </div>
                   )}
                   {(step.step || step.date) && (
-                    <span class="inline-block text-xs font-bold text-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] border border-[var(--pyon-accent-border)] px-2.5 py-0.5 rounded-full">
+                    <span data-pyon-bind={`steps.${idx}.step`} class="inline-block text-xs font-bold text-[var(--pyon-accent)] bg-[var(--pyon-accent-soft)] border border-[var(--pyon-accent-border)] px-2.5 py-0.5 rounded-full">
                       {step.step || step.date}
                     </span>
                   )}
                 </div>
-                <h3 class="text-lg font-bold text-[var(--pyon-text-strong)]">{step.title}</h3>
-                <p class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{step.description}</p>
+                <h3 data-pyon-bind={`steps.${idx}.title`} class="text-lg font-bold text-[var(--pyon-text-strong)]">{step.title}</h3>
+                <p data-pyon-bind={`steps.${idx}.description`} class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{step.description}</p>
               </div>
             </div>
           </div>

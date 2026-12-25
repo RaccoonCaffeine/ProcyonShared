@@ -34,7 +34,7 @@ const isBusiness = variant === 'business';
           id="contact-partners-grid"
           class={`grid grid-cols-1 ${contacts.length > 1 ? 'md:grid-cols-2 max-w-4xl' : 'max-w-xl'} gap-8 mx-auto pyon-stagger`}
         >
-          {contacts.map((person: any) => {
+          {contacts.map((person: any, cIdx: number) => {
             const initials =
               person.initials ||
               String(person.name || '')
@@ -65,24 +65,24 @@ const isBusiness = variant === 'business';
                       ></span>
                     </div>
                     <div>
-                      <h3 class="text-xl font-bold text-[var(--pyon-text-strong)]">{person.name}</h3>
-                      <p class="text-xs font-bold text-[var(--pyon-accent)] uppercase tracking-wider">{person.role}</p>
+                      <h3 data-pyon-bind={`contacts.${cIdx}.name`} class="text-xl font-bold text-[var(--pyon-text-strong)]">{person.name}</h3>
+                      <p data-pyon-bind={`contacts.${cIdx}.role`} class="text-xs font-bold text-[var(--pyon-accent)] uppercase tracking-wider">{person.role}</p>
                     </div>
                   </div>
 
-                  {person.bio && <p class="text-xs text-[var(--pyon-text-muted)] leading-relaxed">{person.bio}</p>}
+                  {person.bio && <p data-pyon-bind={`contacts.${cIdx}.bio`} class="text-xs text-[var(--pyon-text-muted)] leading-relaxed">{person.bio}</p>}
 
                   <div class="pt-2 space-y-2 text-sm text-[var(--pyon-text)]">
                     {person.phone && (
                       <a href={`tel:${person.phone}`} class="flex items-center gap-2.5 hover:text-[var(--pyon-primary)] transition-colors">
                         <span class="i-lucide-phone text-[var(--pyon-primary)]"></span>
-                        <span>{person.phoneDisplay || person.phone}</span>
+                        <span data-pyon-bind={`contacts.${cIdx}.phoneDisplay`}>{person.phoneDisplay || person.phone}</span>
                       </a>
                     )}
                     {person.email && (
                       <a href={`mailto:${person.email}`} class="flex items-center gap-2.5 hover:text-[var(--pyon-primary)] transition-colors">
                         <span class="i-lucide-mail text-[var(--pyon-primary)]"></span>
-                        <span>{person.email}</span>
+                        <span data-pyon-bind={`contacts.${cIdx}.email`}>{person.email}</span>
                       </a>
                     )}
                   </div>
@@ -117,8 +117,8 @@ const isBusiness = variant === 'business';
                   <span class={hl.icon || 'i-lucide-info'}></span>
                 </div>
                 <div>
-                  <p class="font-bold text-[var(--pyon-text-strong)]">{hl.title}</p>
-                  <p class="text-[var(--pyon-text-muted)]">{hl.description}</p>
+                  <p data-pyon-bind={`highlights.${idx}.title`} class="font-bold text-[var(--pyon-text-strong)]">{hl.title}</p>
+                  <p data-pyon-bind={`highlights.${idx}.description`} class="text-[var(--pyon-text-muted)]">{hl.description}</p>
                 </div>
               </div>
             </>

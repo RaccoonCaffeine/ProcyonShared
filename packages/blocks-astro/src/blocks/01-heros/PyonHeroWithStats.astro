@@ -121,7 +121,7 @@ const isBusiness = variant === 'business';
 
     {Array.isArray(stats) && stats.length > 0 && (
       <div class="hero-stats-grid grid grid-cols-1 sm:grid-cols-3 gap-6 pt-10 border-t border-[var(--pyon-border)]">
-        {stats.map((stat: any) => {
+        {stats.map((stat: any, sIdx: number) => {
           const valStr = String(stat.value ?? '');
           const numMatch = valStr.match(/\d+/);
           const targetNum = numMatch ? numMatch[0] : null;
@@ -133,6 +133,7 @@ const isBusiness = variant === 'business';
               class="hero-stat-card pyon-spotlight p-6 bg-[var(--pyon-surface-alt)]/95 backdrop-blur-xs rounded-2xl border border-[var(--pyon-border)] hover:border-[var(--pyon-primary-border)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
             >
               <p
+                data-pyon-bind={`stats.${sIdx}.value`}
                 class="stat-number text-4xl md:text-5xl font-black text-[var(--pyon-primary)] tracking-tight tabular-nums"
                 data-target={targetNum}
                 data-prefix={prefix}
@@ -140,9 +141,9 @@ const isBusiness = variant === 'business';
               >
                 {valStr}
               </p>
-              <p class="mt-2 text-sm font-bold text-[var(--pyon-text-strong)]">{stat.label}</p>
+              <p data-pyon-bind={`stats.${sIdx}.label`} class="mt-2 text-sm font-bold text-[var(--pyon-text-strong)]">{stat.label}</p>
               {stat.description && (
-                <p class="mt-1 text-xs text-[var(--pyon-text-muted)] font-medium">{stat.description}</p>
+                <p data-pyon-bind={`stats.${sIdx}.description`} class="mt-1 text-xs text-[var(--pyon-text-muted)] font-medium">{stat.description}</p>
               )}
             </div>
           );

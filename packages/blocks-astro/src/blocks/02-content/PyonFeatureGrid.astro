@@ -21,7 +21,7 @@ const topLabel = kicker || badge;
   </div>
 
   <div class="pyon-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-    {features.map((item: any) => {
+    {features.map((item: any, fIdx: number) => {
       const hasImage = Boolean(item.image);
       const Tag = item.href ? 'a' : 'div';
       return (
@@ -48,18 +48,18 @@ const topLabel = kicker || badge;
               />
               <div class="relative z-10 p-5 flex flex-col gap-2">
                 {item.kicker && (
-                  <span class="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--pyon-accent)]">
+                  <span data-pyon-bind={`features.${fIdx}.kicker`} class="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--pyon-accent)]">
                     {item.kicker}
                   </span>
                 )}
-                <h3 class="m-0 text-[19px] font-bold text-white leading-snug">{item.title}</h3>
-                <p class="m-0 text-[13.5px] leading-[1.48] text-white/80">{item.description}</p>
+                <h3 data-pyon-bind={`features.${fIdx}.title`} class="m-0 text-[19px] font-bold text-white leading-snug">{item.title}</h3>
+                <p data-pyon-bind={`features.${fIdx}.description`} class="m-0 text-[13.5px] leading-[1.48] text-white/80">{item.description}</p>
                 {(item.price || item.ctaLabel) && (
                   <div class="pt-3 mt-1 border-t border-white/15 flex items-center justify-between gap-2">
-                    <span class="tabular-nums font-bold text-[15px] text-[var(--pyon-accent)]">{item.price || ''}</span>
+                    <span data-pyon-bind={`features.${fIdx}.price`} class="tabular-nums font-bold text-[15px] text-[var(--pyon-accent)]">{item.price || ''}</span>
                     {item.ctaLabel && (
                       <span class="inline-flex items-center gap-1 text-xs font-semibold text-white">
-                        <span>{item.ctaLabel}</span>
+                        <span data-pyon-bind={`features.${fIdx}.ctaLabel`}>{item.ctaLabel}</span>
                         <span class="i-lucide-arrow-right text-xs"></span>
                       </span>
                     )}
@@ -75,12 +75,12 @@ const topLabel = kicker || badge;
                 </div>
               )}
               {item.kicker && (
-                <span class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--pyon-accent)]">
+                <span data-pyon-bind={`features.${fIdx}.kicker`} class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--pyon-accent)]">
                   {item.kicker}
                 </span>
               )}
-              <h3 class="text-lg font-bold text-[var(--pyon-text-strong)]">{item.title}</h3>
-              <p class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{item.description}</p>
+              <h3 data-pyon-bind={`features.${fIdx}.title`} class="text-lg font-bold text-[var(--pyon-text-strong)]">{item.title}</h3>
+              <p data-pyon-bind={`features.${fIdx}.description`} class="text-sm text-[var(--pyon-text-muted)] leading-relaxed">{item.description}</p>
             </div>
           )}
         </Tag>

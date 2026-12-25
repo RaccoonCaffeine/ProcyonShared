@@ -11,6 +11,7 @@ export type PyonPreviewToHostMessage =
 
 /** Mensajes enviados desde ProcyonDashboard hacia el iframe de preview Astro */
 export type PyonHostToPreviewMessage =
+  | { type: 'pyon:ping' }
   | { type: 'pyon:sync-theme'; theme: PyonThemeConfig; mode?: 'light' | 'dark' }
   | { type: 'pyon:sync-motion'; motion: PyonMotionConfig }
   | { type: 'pyon:highlight-block'; blockId: string | null; scrollIntoView?: boolean }
@@ -28,6 +29,10 @@ export function isPyonHostMessage(data: unknown): data is PyonHostToPreviewMessa
   if (!data || typeof data !== 'object' || !('type' in data)) return false;
   const t = (data as { type?: unknown }).type;
   return (
-    t === 'pyon:sync-theme' || t === 'pyon:sync-motion' || t === 'pyon:highlight-block' || t === 'pyon:sync-blocks'
+    t === 'pyon:ping' ||
+    t === 'pyon:sync-theme' ||
+    t === 'pyon:sync-motion' ||
+    t === 'pyon:highlight-block' ||
+    t === 'pyon:sync-blocks'
   );
 }

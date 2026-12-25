@@ -131,7 +131,7 @@ const initialSlide = slides[0];
                           />
                         </span>
                       )}
-                      <span class="text-[10.5px] font-mono uppercase tracking-wide text-[var(--pyon-text-subtle)] truncate">
+                      <span data-pyon-bind={`metrics.${mIdx}.label`} class="text-[10.5px] font-mono uppercase tracking-wide text-[var(--pyon-text-subtle)] truncate">
                         {metric.label}
                       </span>
                     </span>
@@ -143,11 +143,11 @@ const initialSlide = slides[0];
                     )}
                   </div>
                   <div class="relative z-10 flex flex-col gap-0.5">
-                    <span class="font-display font-bold text-sm text-[var(--pyon-text-strong)] leading-snug">
+                    <span data-pyon-bind={`metrics.${mIdx}.value`} class="font-display font-bold text-sm text-[var(--pyon-text-strong)] leading-snug">
                       {metric.value}
                     </span>
                     {metric.detail && (
-                      <span class="text-[11.5px] text-[var(--pyon-text-muted)] leading-snug">
+                      <span data-pyon-bind={`metrics.${mIdx}.detail`} class="text-[11.5px] text-[var(--pyon-text-muted)] leading-snug">
                         {metric.detail}
                       </span>
                     )}
@@ -175,6 +175,7 @@ const initialSlide = slides[0];
 
                 <span
                   data-hero-status
+                  data-pyon-bind="slides.0.statusText"
                   class="font-mono text-[11px] text-[var(--pyon-text-muted)] truncate hidden sm:inline"
                 >
                   {initialSlide.statusText || ''}
@@ -199,7 +200,7 @@ const initialSlide = slides[0];
                             : 'text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)]'
                         }`}
                       >
-                        {slide.label}
+                        <span data-pyon-bind={`slides.${idx}.label`}>{slide.label}</span>
                       </button>
                     ))}
                   </div>

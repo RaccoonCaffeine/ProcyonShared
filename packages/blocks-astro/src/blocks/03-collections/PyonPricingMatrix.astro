@@ -73,7 +73,7 @@ const hasUfPlans = plans.some((p: any) => typeof p.ufAmount === 'number');
     </div>
 
     <div id="pricing-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch pt-4 pyon-stagger">
-      {plans.map((plan: any) => {
+      {plans.map((plan: any, pIdx: number) => {
         const isFeatured = plan.popular || plan.featured;
         const ctaUrl = plan.cta?.url || plan.cta_url || '#contacto';
         const ctaText = plan.cta?.text || plan.cta_text || 'Cotizar Plan';
@@ -97,7 +97,7 @@ const hasUfPlans = plans.some((p: any) => typeof p.ufAmount === 'number');
           <div class="relative pyon-reveal flex flex-col">
             <div class={`relative flex-1 flex flex-col transition-all duration-300 ${isFeatured ? 'md:-translate-y-2 md:scale-[1.03] z-10' : ''}`}>
               {isFeatured && (
-                <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap px-3.5 py-1 text-[11px] font-extrabold bg-[var(--pyon-primary)] text-white rounded-full uppercase tracking-wider shadow-md">
+                <span data-pyon-bind={`plans.${pIdx}.badge`} class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap px-3.5 py-1 text-[11px] font-extrabold bg-[var(--pyon-primary)] text-white rounded-full uppercase tracking-wider shadow-md">
                   {plan.badge || 'Más Elegido'}
                 </span>
               )}
@@ -109,9 +109,10 @@ const hasUfPlans = plans.some((p: any) => typeof p.ufAmount === 'number');
                 }`}
               >
                 <div class="space-y-5">
-                  <h3 class="text-lg font-bold text-[var(--pyon-text-strong)] leading-snug">{plan.name}</h3>
+                  <h3 data-pyon-bind={`plans.${pIdx}.name`} class="text-lg font-bold text-[var(--pyon-text-strong)] leading-snug">{plan.name}</h3>
                   <div>
                     <p
+                      data-pyon-bind={!hasUf ? `plans.${pIdx}.price` : undefined}
                       class="pricing-price-value text-3xl md:text-4xl font-extrabold text-[var(--pyon-primary)] tracking-tight tabular-nums inline-block transition-transform duration-200"
                       data-has-uf={hasUf ? 'true' : 'false'}
                       data-price-uf={hasUf ? ufFormatted : undefined}
@@ -121,6 +122,7 @@ const hasUfPlans = plans.some((p: any) => typeof p.ufAmount === 'number');
                     </p>
                     {initialPeriod && (
                       <p
+                        data-pyon-bind={!hasUf ? `plans.${pIdx}.period` : undefined}
                         class="pricing-period-value text-xs text-[var(--pyon-text-subtle)] mt-1 font-medium"
                         data-period-uf={hasUf ? periodUf : undefined}
                         data-period-clp={hasUf ? periodClp : undefined}
@@ -129,6 +131,7 @@ const hasUfPlans = plans.some((p: any) => typeof p.ufAmount === 'number');
                       </p>
                     )}
                     <p
+                      data-pyon-bind={!hasUf ? `plans.${pIdx}.fixedClpNote` : undefined}
                       class={`pricing-alt-ref min-h-[1.25rem] text-[11px] font-semibold mt-1.5 ${
                         hasUf ? 'text-[var(--pyon-secondary)]' : 'text-[var(--pyon-text-subtle)]'
                       }`}
@@ -138,13 +141,13 @@ const hasUfPlans = plans.some((p: any) => typeof p.ufAmount === 'number');
                       {initialSub}
                     </p>
                   </div>
-                  {plan.description && <p class="text-xs text-[var(--pyon-text-muted)] leading-relaxed">{plan.description}</p>}
+                  {plan.description && <p data-pyon-bind={`plans.${pIdx}.description`} class="text-xs text-[var(--pyon-text-muted)] leading-relaxed">{plan.description}</p>}
 
                   <ul class="space-y-3 pt-4 border-t border-[var(--pyon-border-subtle)]">
-                    {plan.features?.map((feat: string) => (
+                    {plan.features?.map((feat: string, fIdx: number) => (
                       <li class="flex items-start gap-2.5 text-xs text-[var(--pyon-text)]">
                         <span class="i-lucide-check text-[var(--pyon-success)] text-base shrink-0 mt-0.5"></span>
-                        <span>{feat}</span>
+                        <span data-pyon-bind={`plans.${pIdx}.features.${fIdx}`}>{feat}</span>
                       </li>
                     ))}
                   </ul>
@@ -159,7 +162,7 @@ const hasUfPlans = plans.some((p: any) => typeof p.ufAmount === 'number');
                         : 'bg-[var(--pyon-primary-soft)] hover:brightness-95 text-[var(--pyon-primary)] border border-[var(--pyon-primary-border)] hover:scale-102'
                     }`}
                   >
-                    {ctaText}
+                    <span data-pyon-bind={`plans.${pIdx}.cta.text`}>{ctaText}</span>
                   </a>
                 </div>
               </div>

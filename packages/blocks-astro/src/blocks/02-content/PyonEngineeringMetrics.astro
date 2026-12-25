@@ -78,13 +78,14 @@ const hasVisuals = Boolean(benchTitle || flowTitle || benchRows.length > 0 || fl
                 <span class="h-full border-l border-dashed border-[var(--pyon-border-subtle)]"></span>
               </div>
 
-              {benchRows.map((row) => {
+              {benchRows.map((row, rIdx) => {
                 const isFast = row.variant !== 'slow';
                 const pct = Math.min(100, Math.max(0, Number(row.percent ?? 0)));
                 return (
                   <div class="relative z-10 flex flex-col gap-1.5">
                     <div class="flex items-baseline justify-between gap-2">
                       <span
+                        data-pyon-bind={`benchmarkRows.${rIdx}.label`}
                         class={`text-[13px] ${
                           isFast ? 'font-bold text-[var(--pyon-text-strong)]' : 'font-medium text-[var(--pyon-text-muted)]'
                         }`}
@@ -92,6 +93,7 @@ const hasVisuals = Boolean(benchTitle || flowTitle || benchRows.length > 0 || fl
                         {String(row.label ?? '')}
                       </span>
                       <span
+                        data-pyon-bind={`benchmarkRows.${rIdx}.valueText`}
                         class={`font-mono text-[11.5px] tabular-nums shrink-0 ${
                           isFast ? 'font-medium text-[var(--pyon-accent-text,var(--pyon-accent))]' : 'text-[var(--pyon-text-muted)]'
                         }`}
@@ -156,13 +158,14 @@ const hasVisuals = Boolean(benchTitle || flowTitle || benchRows.length > 0 || fl
                       style={`--flow-delay: ${idx * 150}ms;`}
                     >
                       <span
+                        data-pyon-bind={`flowNodes.${idx}.stepLabel`}
                         class={`font-mono text-[10px] tracking-wide ${
                           node.highlighted ? 'text-[var(--pyon-primary)]' : 'text-[var(--pyon-accent-text,var(--pyon-accent))]'
                         }`}
                       >
                         {String(node.stepLabel ?? '')}
                       </span>
-                      <span class="font-display text-sm font-bold text-[var(--pyon-text-strong)]">
+                      <span data-pyon-bind={`flowNodes.${idx}.title`} class="font-display text-sm font-bold text-[var(--pyon-text-strong)]">
                         {String(node.title ?? '')}
                       </span>
                     </div>
@@ -248,8 +251,8 @@ const hasVisuals = Boolean(benchTitle || flowTitle || benchRows.length > 0 || fl
               </div>
             )}
             <div>
-              <h3 class="text-base font-bold text-[var(--pyon-text-strong)] mb-1.5">{String(pillar.title ?? '')}</h3>
-              <p class="text-xs sm:text-sm text-[var(--pyon-text-muted)] leading-relaxed">
+              <h3 data-pyon-bind={`pillars.${idx}.title`} class="text-base font-bold text-[var(--pyon-text-strong)] mb-1.5">{String(pillar.title ?? '')}</h3>
+              <p data-pyon-bind={`pillars.${idx}.description`} class="text-xs sm:text-sm text-[var(--pyon-text-muted)] leading-relaxed">
                 {String(pillar.description ?? '')}
               </p>
             </div>

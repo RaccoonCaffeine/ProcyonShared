@@ -33,7 +33,9 @@
       if (val === undefined || val === null) continue;
       const attr = el.dataset.pyonBindAttr;
       if (attr) {
-        el.setAttribute(attr, String(val));
+        if (typeof val === 'string' || typeof val === 'number') {
+          el.setAttribute(attr, String(val));
+        }
       } else if (typeof val === 'string' || typeof val === 'number') {
         el.textContent = String(val);
       }
@@ -391,9 +393,22 @@
       positionHandle(selected);
     });
 
+    const postReady = () => {
+      const blockIds = Array.from(document.querySelectorAll<HTMLElement>('[data-pyon-block-id]'))
+        .map((el) => el.dataset.pyonBlockId || '')
+        .filter(Boolean);
+      const slug = new URLSearchParams(window.location.search).get('slug') || '/';
+      window.parent?.postMessage({ type: 'pyon:preview-ready', blockIds, slug }, '*');
+    };
+
     window.addEventListener('message', (ev) => {
       if (!isPyonHostMessage(ev.data)) return;
       const msg = ev.data;
+
+      if (msg.type === 'pyon:ping') {
+        postReady();
+        return;
+      }
 
       if (msg.type === 'pyon:highlight-block') {
         if (!msg.blockId) {
@@ -424,14 +439,33 @@
         const sorted = [...msg.blocks].sort((a, b) => a.orden - b.orden);
         const wrappers = Array.from(document.querySelectorAll<HTMLElement>('[data-pyon-block-id]'));
         const byId = new Map<string, HTMLElement>();
+        const byNameQueues = new Map<string, HTMLElement[]>();
         for (const w of wrappers) {
           if (w.dataset.pyonBlockId) byId.set(w.dataset.pyonBlockId, w);
+          const nameKey = w.dataset.pyonBlockName || '';
+          if (nameKey) {
+            const list = byNameQueues.get(nameKey) ?? [];
+            list.push(w);
+            byNameQueues.set(nameKey, list);
+          }
         }
+
+        const matchedEls = new Set<HTMLElement>();
+        const resolvedEls: HTMLElement[] = [];
+        const syncedWithDomIds: Array<typeof sorted[number]> = [];
 
         const parent = wrappers[0]?.parentElement;
         for (const block of sorted) {
-          const el = byId.get(block.id);
+          let el = byId.get(block.id);
+          if (!el) {
+            const candidates = byNameQueues.get(block.nombre_bloque) ?? [];
+            el = candidates.find((c) => !matchedEls.has(c));
+          }
           if (!el) continue;
+          matchedEls.add(el);
+          resolvedEls.push(el);
+          const domBlockId = el.dataset.pyonBlockId || block.id;
+          syncedWithDomIds.push(domBlockId === block.id ? block : { ...block, id: domBlockId });
 
           if (block.activo) {
             el.removeAttribute('data-pyon-block-inactive');
@@ -444,9 +478,25 @@
           }
 
           applyLiveBindings(el, block.contenido);
+        }
 
-          if (parent && el.parentElement === parent) {
-            parent.appendChild(el);
+        // Reordenar DOM solo si realmente cambió el orden (evita resetear islas React y videos)
+        if (parent && resolvedEls.length > 1) {
+          const currentOrder = Array.from(parent.children).filter(
+            (child): child is HTMLElement =>
+              child instanceof HTMLElement &&
+              child.hasAttribute('data-pyon-block-id') &&
+              matchedEls.has(child),
+          );
+          const orderChanged =
+            currentOrder.length === resolvedEls.length &&
+            currentOrder.some((node, idx) => node !== resolvedEls[idx]);
+          if (orderChanged) {
+            for (const el of resolvedEls) {
+              if (el.parentElement === parent) {
+                parent.appendChild(el);
+              }
+            }
           }
         }
 
@@ -455,19 +505,18 @@
           selectBlockEl(selectedEl, false);
         }
 
+        const mergedBlocks = syncedWithDomIds.length === sorted.length ? syncedWithDomIds : sorted;
+        (window as unknown as { __pyonLastSyncedBlocks?: typeof mergedBlocks }).__pyonLastSyncedBlocks = mergedBlocks;
+
         window.dispatchEvent(
           new CustomEvent('pyon:blocks-synced', {
-            detail: { blocks: sorted, selectedBlockId: msg.selectedBlockId ?? null },
+            detail: { blocks: mergedBlocks, selectedBlockId: msg.selectedBlockId ?? null },
           }),
         );
       }
     });
 
-    const blockIds = Array.from(document.querySelectorAll<HTMLElement>('[data-pyon-block-id]'))
-      .map((el) => el.dataset.pyonBlockId || '')
-      .filter(Boolean);
-    const slug = new URLSearchParams(window.location.search).get('slug') || '/';
-    window.parent?.postMessage({ type: 'pyon:preview-ready', blockIds, slug }, '*');
+    postReady();
   }
 
   if (document.readyState === 'loading') {
