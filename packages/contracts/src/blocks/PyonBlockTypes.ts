@@ -13,12 +13,28 @@ export interface PyonBlockFieldOption {
 export interface PyonBlockField {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'number' | 'boolean' | 'image' | 'video' | 'url' | 'cta' | 'select' | 'array' | 'icon';
+  type:
+    | 'text'
+    | 'textarea'
+    | 'number'
+    | 'boolean'
+    | 'image'
+    | 'video'
+    | 'url'
+    | 'cta'
+    | 'select'
+    | 'array'
+    | 'object'
+    | 'icon';
   placeholder?: string;
   options?: PyonBlockFieldOption[];
   itemSchema?: PyonBlockField[];
+  /** Para campos estructurados (type: 'object'), define sus subcampos declarativos. */
+  fields?: PyonBlockField[];
   /** Para arrays de primitivos (ej: rotatingPhrases, communes, highlights, features). */
   itemType?: 'text' | 'url';
+  /** Clasificación opcional en el inspector del editor visual. */
+  section?: 'design' | 'content' | 'advanced';
 }
 
 export const PyonCtaSchema = z.object({
