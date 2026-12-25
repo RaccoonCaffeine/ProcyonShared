@@ -47,7 +47,8 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
     },
     editorFields: [
       { key: 'badge', label: 'Etiqueta superior', type: 'text' },
-      { key: 'titlePrefix', label: 'Título principal', type: 'text' },
+      { key: 'title', label: 'Título principal (estático)', type: 'text' },
+      { key: 'titlePrefix', label: 'Prefijo de título (rotador)', type: 'text' },
       {
         key: 'rotatingPhrases',
         label: 'Frases rotativas',
@@ -148,6 +149,7 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
         itemSchema: [
           { key: 'abbr', label: 'Sigla', type: 'text' },
           { key: 'name', label: 'Nombre', type: 'text' },
+          { key: 'color', label: 'Color de acento', type: 'text', placeholder: '#4f7cff' },
           { key: 'icon', label: 'Icono', type: 'icon' },
           { key: 'image_url', label: 'Logo', type: 'image' },
         ],
@@ -167,6 +169,7 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
       { key: 'title', label: 'Título', type: 'text' },
       { key: 'titleHighlight', label: 'Texto destacado', type: 'text' },
       { key: 'subtitle', label: 'Subtítulo', type: 'textarea' },
+      { key: 'whatsappPhone', label: 'Teléfono WhatsApp', type: 'text', placeholder: '569...' },
       {
         key: 'items',
         label: 'Tarjetas',
@@ -175,6 +178,8 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
           { key: 'title', label: 'Título', type: 'text' },
           { key: 'badge', label: 'Badge', type: 'text' },
           { key: 'tag', label: 'Tag', type: 'text' },
+          { key: 'size', label: 'Tamaño tarjeta (ej: large, medium)', type: 'text' },
+          { key: 'colSpan', label: 'Ancho columnas (UnoCSS)', type: 'text' },
           { key: 'description', label: 'Descripción', type: 'textarea' },
           { key: 'icon', label: 'Icono', type: 'icon' },
           { key: 'isPopular', label: 'Más solicitado', type: 'boolean' },
@@ -529,6 +534,7 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
           { key: 'name', label: 'Nombre', type: 'text' },
           { key: 'price', label: 'Precio mostrado', type: 'text' },
           { key: 'period', label: 'Periodicidad', type: 'text' },
+          { key: 'fixedClpNote', label: 'Nota precio fijo CLP', type: 'text' },
           { key: 'description', label: 'Descripción', type: 'textarea' },
           { key: 'features', label: 'Incluye', type: 'array', itemType: 'text' },
           { key: 'popular', label: 'Destacado', type: 'boolean' },
@@ -612,6 +618,7 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
           { key: 'service', label: 'Servicio realizado', type: 'text' },
           { key: 'highlight', label: 'Etiqueta destacada', type: 'text' },
           { key: 'dateLabel', label: 'Fecha', type: 'text' },
+          { key: 'rating', label: 'Calificación (1-5)', type: 'number', placeholder: '5' },
           { key: 'quote', label: 'Cita', type: 'textarea' },
           { key: 'source', label: 'Fuente', type: 'text' },
           {
@@ -720,7 +727,8 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
           { key: 'initials', label: 'Iniciales', type: 'text' },
           { key: 'role', label: 'Rol', type: 'text' },
           { key: 'bio', label: 'Descripción', type: 'textarea' },
-          { key: 'phoneDisplay', label: 'Teléfono', type: 'text' },
+          { key: 'phone', label: 'Teléfono (raw / WhatsApp)', type: 'text' },
+          { key: 'phoneDisplay', label: 'Teléfono visible', type: 'text' },
           { key: 'email', label: 'Email', type: 'text' },
           { key: 'whatsappUrl', label: 'URL WhatsApp', type: 'url' },
           { key: 'whatsappLabel', label: 'Texto botón WhatsApp', type: 'text' },
