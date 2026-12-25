@@ -81,5 +81,8 @@ pnpm typecheck
 pnpm lint
 ```
 
-## Derechos
-© ProcyonDev / RaccoonCaffeine — Uso público para consumo de paquetes del ecosistema.
+## Licencia y Derechos
+
+Copyright © 2026 ProcyonDev / RaccoonCaffeine — **Todos los derechos reservados.**
+
+Este código fuente y sus paquetes asociados son **propiedad intelectual exclusiva de RaccoonCaffeine (ProcyonDev)**. Su visibilidad pública en GitHub responde únicamente a fines técnicos de consumo e instalación interna dentro del ecosistema Procyon y **no** otorga licencia open-source ni autoriza su copia, modificación, distribución o uso comercial por terceros sin autorización expresa por escrito. Ver [LICENSE](./LICENSE).
