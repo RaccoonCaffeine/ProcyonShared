@@ -50,15 +50,17 @@ ProcyonDashboard (Editor Visual)
 ## 3. Estructura de Paquetes en `ProcyonShared`
 
 - **`packages/contracts` (`@procyon/contracts`)**:
-  - `src/blocks/PyonBlockTypes.ts` — Tipos base y `normalizePyonBlock`.
-  - `src/blocks/PyonBlockSchemas.ts` — Schemas Zod v4 por bloque.
-  - `src/blocks/PyonBlockRegistry.ts` — `PYON_BLOCK_REGISTRY`, `getPyonBlockDefinition`, `createPyonBlockRegistry`.
+  - `src/blocks/PyonBlockTypes.ts` — Tipos base, `PyonBlockField` (incluye `type: 'object'`, `fields`, `section`) y `normalizePyonBlock`.
+  - `src/blocks/PyonBlockSchemas.ts` — Schemas Zod v4 por bloque (incluye `PyonCatalogQuoterSchema`).
+  - `src/blocks/PyonReusableBlockSchemas.ts` — Schemas Zod v4 de bloques reutilizables avanzados.
+  - `src/blocks/PyonBlockRegistry.ts` — `PYON_BLOCK_REGISTRY` (**25 bloques**), `getPyonBlockDefinition`, `createPyonBlockRegistry`.
+  - `src/snapshot.ts` — `PyonSiteSnapshotSchema`, `PYON_SNAPSHOT_VERSION`, `parsePyonSiteSnapshot` (exportación/importación manual JSON).
   - `src/theme/PyonThemeSchema.ts`, `PyonThemeCss.ts`, `PyonThemePresets.ts` (`PYON_CPYM_THEME`, `PYON_PROCYON_THEME`, `PYON_MEDIPC_THEME`).
   - `src/motion/PyonMotionSchema.ts` — `PYON_DEFAULT_MOTION_CONFIG`.
   - `src/content/PyonContentRepository.ts` — Contrato DIP de carga de contenido.
-  - `src/preview.ts` — Protocolo `postMessage` para el editor visual.
+  - `src/preview.ts` — Protocolo `postMessage` (`pyon:ping`, `pyon:preview-ready`, `pyon:sync-blocks`, `pyon:sync-theme`, `pyon:sync-motion`, `pyon:block-reorder`).
 - **`packages/theme` (`@procyon/theme`)**:
-  - `src/base.css` — Tokens `--pyon-*`, reveal bidireccional (`:is(html.js, html.pyon-js)`), barra GPU `#pyon-scroll-progress` (`scaleX`), shimmer, arrow nudge, tilt 3D, hero stagger, rotador Zero-CLS, comparador antes/después, benchmarks, flow nodes, orbes GPU `.pyon-orb-*`, glassmorphism, preview overlays y `prefers-reduced-motion`.
+  - `src/base.css` — Tokens `--pyon-*`, reveal bidireccional (`:is(html.js, html.pyon-js)`), barra GPU `#pyon-scroll-progress` (`scaleX`), shimmer, arrow nudge, tilt 3D, hero stagger, rotador Zero-CLS, comparador antes/después, benchmarks, flow nodes, orbes GPU `.pyon-orb-*`, glassmorphism, preview overlays FLIP DnD y `prefers-reduced-motion`.
   - `src/pyon-icons.css` — Animaciones SVG inline (`draw`, `pulse`, `bounce`, `spin`, `wiggle`, `inView`, `hover`, `loop`, `periodic`, `mount`).
   - `src/preset.ts` — `presetPyon()` y `createPyonUnoConfig()` (resuelve dinámicamente el glob de `node_modules/@procyon/blocks-astro` para CI y local).
 - **`packages/motion` (`@procyon/motion`)**:
@@ -68,10 +70,10 @@ ProcyonDashboard (Editor Visual)
 - **`packages/blocks-astro` (`@procyon/blocks-astro`)**:
   - `src/layouts/PyonBaseLayout.astro` — Layout base SEO + JSON-LD + `js`/`pyon-js` + preload no bloqueante de fuentes.
   - `src/PyonBlockRenderer.astro` — Renderizador extensible (`customBlocks`).
-  - `src/preview/PyonPreviewBridge.astro` — Puente `postMessage` para `ProcyonDashboard`.
+  - `src/preview/PyonPreviewBridge.astro` — Puente `postMessage` para `ProcyonDashboard` (handshake `pyon:ping`, buffer `window.__pyonLastSyncedBlocks`, reordenamiento DOM no destructivo, FLIP DnD levantado y `data-pyon-bind` indexados).
   - `src/components/PyonAnimatedIcon.astro` + `src/icons/` — Íconos SVG inline Lucide cero-JS.
   - `src/components/PyonAmbientOrbs.astro` — Orbes GPU con tokens `--pyon-*`.
-  - `src/blocks/` — 10 bloques estándar (`PyonHeroWithStats`, `PyonInfiniteTicker`, `PyonContentBento`, `PyonFeatureGrid`, `PyonTimelineSteps`, `PyonContactInfo`, `PyonPricingMatrix`, `PyonBentoReviews`, `PyonFaqAccordion`, `PyonCTASection`) registrados en `PyonStandardBlocks.ts`.
+  - `src/blocks/` — **17 bloques estándar** (`PyonHeroShowcase`, `PyonHeroWithStats`, `PyonInfiniteTicker`, `PyonContentBento`, `PyonCoverageTimeline`, `PyonEngineeringMetrics`, `PyonFeatureGrid`, `PyonProcessSteps`, `PyonTimelineSteps`, `PyonBeforeAfterGallery`, `PyonPricingMatrix`, `PyonBentoReviews`, `PyonCTASection`, `PyonFaqAccordion`, `PyonFaqWithCta`, `PyonContactInfo`, `PyonCatalogQuoter`) registrados en `PyonStandardBlocks.ts`.
 
 ---
 
