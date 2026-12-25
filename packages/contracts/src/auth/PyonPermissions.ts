@@ -32,8 +32,21 @@ export const PyonPermissionsSchema = z.object({
 export type PyonPermissions = z.infer<typeof PyonPermissionsSchema>;
 export type PyonPermissionFlag = keyof PyonPermissions;
 
-/** Overrides parciales persistidos en cliente_miembros.permisos_json */
-export const PyonPermissionsOverridesSchema = PyonPermissionsSchema.partial();
+/** Overrides parciales persistidos en cliente_miembros.permisos_json (sin .default(false)) */
+export const PyonPermissionsOverridesSchema = z.object({
+  canEditContent: z.boolean().optional(),
+  canUploadMedia: z.boolean().optional(),
+  canReorderBlocks: z.boolean().optional(),
+  canAddDeleteBlocks: z.boolean().optional(),
+  canEditBlockLayout: z.boolean().optional(),
+  canEditTheme: z.boolean().optional(),
+  canEditMotion: z.boolean().optional(),
+  canEditPagesSeo: z.boolean().optional(),
+  canManageSnapshots: z.boolean().optional(),
+  canPublish: z.boolean().optional(),
+  canManageTeam: z.boolean().optional(),
+  canAccessGithubRepo: z.boolean().optional(),
+});
 export type PyonPermissionsOverrides = z.infer<typeof PyonPermissionsOverridesSchema>;
 
 /** Lista ordenada y tipada de todos los flags de permisos */
