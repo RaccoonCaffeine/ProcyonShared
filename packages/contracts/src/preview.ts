@@ -6,7 +6,8 @@ import type { PyonThemeConfig } from './theme/PyonThemeSchema';
 export type PyonPreviewToHostMessage =
   | { type: 'pyon:preview-ready'; blockIds?: string[]; slug?: string }
   | { type: 'pyon:block-select'; blockId: string; blockName: string }
-  | { type: 'pyon:block-hover'; blockId: string | null };
+  | { type: 'pyon:block-hover'; blockId: string | null }
+  | { type: 'pyon:block-reorder'; blockId: string; targetIndex: number };
 
 /** Mensajes enviados desde ProcyonDashboard hacia el iframe de preview Astro */
 export type PyonHostToPreviewMessage =
@@ -18,7 +19,9 @@ export type PyonHostToPreviewMessage =
 export function isPyonPreviewMessage(data: unknown): data is PyonPreviewToHostMessage {
   if (!data || typeof data !== 'object' || !('type' in data)) return false;
   const t = (data as { type?: unknown }).type;
-  return t === 'pyon:preview-ready' || t === 'pyon:block-select' || t === 'pyon:block-hover';
+  return (
+    t === 'pyon:preview-ready' || t === 'pyon:block-select' || t === 'pyon:block-hover' || t === 'pyon:block-reorder'
+  );
 }
 
 export function isPyonHostMessage(data: unknown): data is PyonHostToPreviewMessage {

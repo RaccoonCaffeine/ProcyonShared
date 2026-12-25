@@ -1,6 +1,7 @@
 ---
 // Puente postMessage bidireccional entre iframe de preview Astro y ProcyonDashboard
-// Soporta selección, hover, reordenamiento DOM en vivo, patching data-pyon-bind, tema, customCSS y motion.
+// Soporta selección, hover, drag-and-drop dinámico levantado con FLIP, reordenamiento DOM en vivo,
+// patching data-pyon-bind, tema, customCSS y motion.
 ---
 
 <script>
@@ -50,11 +51,49 @@
     styleEl.textContent = css;
   }
 
+  function clamp(val: number, min: number, max: number): number {
+    return Math.min(max, Math.max(min, val));
+  }
+
   function initPreviewBridge() {
     if (typeof window === 'undefined') return;
     document.documentElement.dataset.pyonPreview = 'true';
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lastHoveredId: string | null = null;
+    let activeHandleBlock: HTMLElement | null = null;
+    let isDragging = false;
+
+    // ── Handle flotante fijo (nunca recortado por overflow:hidden del bloque) ──
+    const dragHandle = document.createElement('button');
+    dragHandle.type = 'button';
+    dragHandle.className = 'pyon-preview-drag-handle';
+    dragHandle.style.display = 'none';
+    dragHandle.setAttribute('aria-label', 'Arrastrar bloque para reposicionar');
+    dragHandle.innerHTML =
+      '<span aria-hidden="true" style="letter-spacing:1px;opacity:0.8">⋮⋮</span><span data-pyon-handle-label>Mover</span>';
+    const handleLabel = dragHandle.querySelector<HTMLElement>('[data-pyon-handle-label]');
+    document.body.appendChild(dragHandle);
+
+    const positionHandle = (blockEl: HTMLElement | null) => {
+      if (isDragging || !blockEl || !document.body.contains(blockEl)) {
+        dragHandle.style.display = 'none';
+        activeHandleBlock = null;
+        return;
+      }
+      const rect = blockEl.getBoundingClientRect();
+      if (rect.bottom < 20 || rect.top > window.innerHeight - 20) {
+        dragHandle.style.display = 'none';
+        return;
+      }
+      activeHandleBlock = blockEl;
+      if (handleLabel) {
+        handleLabel.textContent = `Mover · ${blockEl.dataset.pyonBlockName || 'Bloque'}`;
+      }
+      dragHandle.style.display = 'inline-flex';
+      dragHandle.style.top = `${clamp(rect.top + 8, 8, window.innerHeight - 36)}px`;
+      dragHandle.style.right = `${clamp(window.innerWidth - rect.right + 10, 8, window.innerWidth - 140)}px`;
+    };
 
     const clearSelected = () => {
       for (const el of document.querySelectorAll<HTMLElement>('[data-pyon-selected="true"]')) {
@@ -64,18 +103,249 @@
 
     const selectBlockEl = (el: HTMLElement | null, scrollIntoView = false) => {
       clearSelected();
-      if (!el) return;
+      if (!el) {
+        positionHandle(null);
+        return;
+      }
       el.setAttribute('data-pyon-selected', 'true');
       if (scrollIntoView) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
+      positionHandle(el);
     };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!isDragging && activeHandleBlock) {
+          positionHandle(activeHandleBlock);
+        }
+      },
+      { passive: true },
+    );
+
+    window.addEventListener('resize', () => {
+      if (!isDragging && activeHandleBlock) {
+        positionHandle(activeHandleBlock);
+      }
+    });
+
+    // ── Drag-and-Drop dinámico levantado con animación FLIP ──
+    dragHandle.addEventListener('pointerdown', (downEvent) => {
+      if (downEvent.button !== 0 || !activeHandleBlock) return;
+      const blockEl = activeHandleBlock;
+      const parent = blockEl.parentElement;
+      const blockId = blockEl.dataset.pyonBlockId || '';
+      if (!parent || !blockId) return;
+
+      downEvent.preventDefault();
+      downEvent.stopPropagation();
+
+      isDragging = true;
+      dragHandle.style.display = 'none';
+      selectBlockEl(blockEl, false);
+
+      const originalRect = blockEl.getBoundingClientRect();
+      const grabRatioX = originalRect.width > 0
+        ? clamp((downEvent.clientX - originalRect.left) / originalRect.width, 0.08, 0.92)
+        : 0.5;
+      const grabRatioY = originalRect.height > 0
+        ? clamp((downEvent.clientY - originalRect.top) / originalRect.height, 0.05, 0.95)
+        : 0.15;
+
+      const scale =
+        originalRect.height > 260
+          ? clamp(220 / originalRect.height, 0.36, 0.75)
+          : 0.94;
+      const scaledWidth = originalRect.width * scale;
+      const scaledHeight = originalRect.height * scale;
+
+      // Clonar el componente real (sin scripts) en capa fija flotante
+      const floating = document.createElement('div');
+      floating.className = 'pyon-drag-floating';
+      floating.style.width = `${originalRect.width}px`;
+      floating.style.height = `${originalRect.height}px`;
+
+      const cloned = blockEl.cloneNode(true) as HTMLElement;
+      cloned.removeAttribute('data-pyon-block-id');
+      cloned.removeAttribute('data-pyon-selected');
+      for (const s of cloned.querySelectorAll('script')) s.remove();
+      cloned.style.margin = '0';
+      cloned.style.pointerEvents = 'none';
+      floating.appendChild(cloned);
+      document.body.appendChild(floating);
+
+      // Hueco dinámico donde caerá el bloque
+      const slot = document.createElement('div');
+      slot.className = 'pyon-drag-slot';
+      slot.textContent = 'Soltar aquí para reposicionar';
+
+      const originalNextSibling = blockEl.nextSibling;
+      blockEl.parentElement?.insertBefore(slot, blockEl);
+      blockEl.setAttribute('data-pyon-dragging-origin', 'true');
+
+      let lastPointerX = downEvent.clientX;
+      let lastPointerY = downEvent.clientY;
+      let prevPointerX = downEvent.clientX;
+      let rafId = 0;
+      let autoScrollTimer = 0;
+
+      const getSiblings = () =>
+        Array.from(parent.children).filter(
+          (el): el is HTMLElement =>
+            el instanceof HTMLElement &&
+            el.hasAttribute('data-pyon-block-id') &&
+            el !== blockEl,
+        );
+
+      const updateFloatingTransform = () => {
+        const dx = lastPointerX - prevPointerX;
+        prevPointerX = lastPointerX;
+        const tilt = reducedMotion ? 0 : clamp(dx * 0.08, -2, 2);
+        const left = lastPointerX - scaledWidth * grabRatioX;
+        const top = lastPointerY - scaledHeight * grabRatioY;
+        floating.style.transform = `translate3d(${left}px, ${top}px, 0) scale(${scale}) rotate(${tilt}deg)`;
+      };
+
+      const repositionSlotWithFlip = (pointerY: number) => {
+        const siblings = getSiblings();
+        let insertBeforeEl: HTMLElement | null = null;
+        for (const sib of siblings) {
+          const r = sib.getBoundingClientRect();
+          if (pointerY < r.top + r.height / 2) {
+            insertBeforeEl = sib;
+            break;
+          }
+        }
+
+        const alreadyThere =
+          (insertBeforeEl === null && slot.nextElementSibling === null) ||
+          slot.nextElementSibling === insertBeforeEl;
+        if (alreadyThere) return;
+
+        // FLIP: medir `top` antes
+        const beforeTops = new Map<HTMLElement, number>();
+        for (const sib of siblings) {
+          beforeTops.set(sib, sib.getBoundingClientRect().top);
+        }
+
+        if (insertBeforeEl) {
+          parent.insertBefore(slot, insertBeforeEl);
+        } else {
+          parent.appendChild(slot);
+        }
+
+        if (reducedMotion) return;
+
+        // FLIP: medir `top` después y animar transform
+        for (const sib of siblings) {
+          const prevTop = beforeTops.get(sib);
+          if (prevTop === undefined) continue;
+          const nextTop = sib.getBoundingClientRect().top;
+          const dy = prevTop - nextTop;
+          if (Math.abs(dy) < 1) continue;
+          sib.style.transition = 'none';
+          sib.style.transform = `translate3d(0, ${dy}px, 0)`;
+          void sib.offsetHeight;
+          sib.style.transition = 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1)';
+          sib.style.transform = 'translate3d(0, 0, 0)';
+        }
+      };
+
+      const cleanup = (cancel: boolean) => {
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerCancel);
+        window.removeEventListener('keydown', onKeyDown);
+        if (rafId) cancelAnimationFrame(rafId);
+        if (autoScrollTimer) window.clearInterval(autoScrollTimer);
+
+        if (cancel) {
+          if (originalNextSibling && originalNextSibling.parentElement === parent) {
+            parent.insertBefore(blockEl, originalNextSibling);
+          } else {
+            parent.appendChild(blockEl);
+          }
+        } else {
+          parent.insertBefore(blockEl, slot);
+        }
+
+        slot.remove();
+        floating.remove();
+        blockEl.removeAttribute('data-pyon-dragging-origin');
+
+        // Limpiar estilos FLIP residuales
+        for (const sib of getSiblings()) {
+          sib.style.transition = '';
+          sib.style.transform = '';
+        }
+
+        isDragging = false;
+        selectBlockEl(blockEl, false);
+
+        if (!cancel) {
+          const orderedIds = Array.from(parent.children)
+            .filter(
+              (el): el is HTMLElement =>
+                el instanceof HTMLElement && el.hasAttribute('data-pyon-block-id'),
+            )
+            .map((el) => el.dataset.pyonBlockId || '');
+          const targetIndex = orderedIds.indexOf(blockId);
+          if (targetIndex >= 0) {
+            window.parent?.postMessage(
+              { type: 'pyon:block-reorder', blockId, targetIndex },
+              '*',
+            );
+          }
+        }
+      };
+
+      const onPointerMove = (moveEvent: PointerEvent) => {
+        lastPointerX = moveEvent.clientX;
+        lastPointerY = moveEvent.clientY;
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            updateFloatingTransform();
+            repositionSlotWithFlip(lastPointerY);
+          });
+        }
+      };
+
+      const onPointerUp = () => cleanup(false);
+      const onPointerCancel = () => cleanup(true);
+      const onKeyDown = (keyEvent: KeyboardEvent) => {
+        if (keyEvent.key === 'Escape') {
+          keyEvent.preventDefault();
+          cleanup(true);
+        }
+      };
+
+      // Auto-scroll suave cerca de los bordes superior/inferior del viewport
+      autoScrollTimer = window.setInterval(() => {
+        if (lastPointerY < 70) {
+          window.scrollBy(0, -14);
+          repositionSlotWithFlip(lastPointerY);
+        } else if (lastPointerY > window.innerHeight - 70) {
+          window.scrollBy(0, 14);
+          repositionSlotWithFlip(lastPointerY);
+        }
+      }, 16);
+
+      updateFloatingTransform();
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerup', onPointerUp, { once: true });
+      window.addEventListener('pointercancel', onPointerCancel, { once: true });
+      window.addEventListener('keydown', onKeyDown);
+    });
 
     document.addEventListener(
       'click',
       (ev) => {
+        if (isDragging) return;
         const target = ev.target;
         if (!(target instanceof Element)) return;
+        if (target.closest('.pyon-preview-drag-handle')) return;
         const blockEl = target.closest<HTMLElement>('[data-pyon-block-id]');
         if (!blockEl) return;
 
@@ -94,23 +364,31 @@
     document.addEventListener(
       'mouseover',
       (ev) => {
+        if (isDragging) return;
         const target = ev.target;
         if (!(target instanceof Element)) return;
+        if (target.closest('.pyon-preview-drag-handle')) return;
         const blockEl = target.closest<HTMLElement>('[data-pyon-block-id]');
         const hoveredId = blockEl?.dataset.pyonBlockId || null;
         if (hoveredId !== lastHoveredId) {
           lastHoveredId = hoveredId;
           window.parent?.postMessage({ type: 'pyon:block-hover', blockId: hoveredId }, '*');
         }
+        if (blockEl) {
+          positionHandle(blockEl);
+        }
       },
       true,
     );
 
     document.addEventListener('mouseleave', () => {
+      if (isDragging) return;
       if (lastHoveredId !== null) {
         lastHoveredId = null;
         window.parent?.postMessage({ type: 'pyon:block-hover', blockId: null }, '*');
       }
+      const selected = document.querySelector<HTMLElement>('[data-pyon-selected="true"]');
+      positionHandle(selected);
     });
 
     window.addEventListener('message', (ev) => {
@@ -120,6 +398,7 @@
       if (msg.type === 'pyon:highlight-block') {
         if (!msg.blockId) {
           clearSelected();
+          positionHandle(null);
           return;
         }
         const el = document.querySelector<HTMLElement>(`[data-pyon-block-id="${CSS.escape(msg.blockId)}"]`);
@@ -141,6 +420,7 @@
           .__pyonMotionRuntime;
         runtime?.update(msg.motion);
       } else if (msg.type === 'pyon:sync-blocks') {
+        if (isDragging) return;
         const sorted = [...msg.blocks].sort((a, b) => a.orden - b.orden);
         const wrappers = Array.from(document.querySelectorAll<HTMLElement>('[data-pyon-block-id]'));
         const byId = new Map<string, HTMLElement>();
