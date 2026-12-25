@@ -11,11 +11,16 @@ export type PyonPreviewToHostMessage =
 
 /** Mensajes enviados desde ProcyonDashboard hacia el iframe de preview Astro */
 export type PyonHostToPreviewMessage =
-  | { type: 'pyon:ping' }
+  | { type: 'pyon:ping'; canReorderBlocks?: boolean }
   | { type: 'pyon:sync-theme'; theme: PyonThemeConfig; mode?: 'light' | 'dark' }
   | { type: 'pyon:sync-motion'; motion: PyonMotionConfig }
   | { type: 'pyon:highlight-block'; blockId: string | null; scrollIntoView?: boolean }
-  | { type: 'pyon:sync-blocks'; blocks: PyonBlockInstance[]; selectedBlockId?: string | null };
+  | {
+      type: 'pyon:sync-blocks';
+      blocks: PyonBlockInstance[];
+      selectedBlockId?: string | null;
+      canReorderBlocks?: boolean;
+    };
 
 export function isPyonPreviewMessage(data: unknown): data is PyonPreviewToHostMessage {
   if (!data || typeof data !== 'object' || !('type' in data)) return false;

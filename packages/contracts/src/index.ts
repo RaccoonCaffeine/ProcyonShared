@@ -1,3 +1,4 @@
+export * from './auth/PyonPermissions';
 export * from './blocks/PyonBlockRegistry';
 export * from './blocks/PyonBlockSchemas';
 export * from './blocks/PyonBlockTypes';

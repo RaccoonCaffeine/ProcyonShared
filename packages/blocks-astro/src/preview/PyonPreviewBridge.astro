@@ -65,6 +65,7 @@
     let lastHoveredId: string | null = null;
     let activeHandleBlock: HTMLElement | null = null;
     let isDragging = false;
+    let canReorderBlocks = true;
 
     // ── Handle flotante fijo (nunca recortado por overflow:hidden del bloque) ──
     const dragHandle = document.createElement('button');
@@ -77,8 +78,19 @@
     const handleLabel = dragHandle.querySelector<HTMLElement>('[data-pyon-handle-label]');
     document.body.appendChild(dragHandle);
 
+    const setCanReorderBlocks = (allowed: boolean) => {
+      canReorderBlocks = allowed;
+      if (!allowed) {
+        dragHandle.style.display = 'none';
+        activeHandleBlock = null;
+        document.documentElement.setAttribute('data-pyon-reorder-disabled', 'true');
+      } else {
+        document.documentElement.removeAttribute('data-pyon-reorder-disabled');
+      }
+    };
+
     const positionHandle = (blockEl: HTMLElement | null) => {
-      if (isDragging || !blockEl || !document.body.contains(blockEl)) {
+      if (!canReorderBlocks || isDragging || !blockEl || !document.body.contains(blockEl)) {
         dragHandle.style.display = 'none';
         activeHandleBlock = null;
         return;
@@ -134,7 +146,7 @@
 
     // ── Drag-and-Drop dinámico levantado con animación FLIP ──
     dragHandle.addEventListener('pointerdown', (downEvent) => {
-      if (downEvent.button !== 0 || !activeHandleBlock) return;
+      if (!canReorderBlocks || downEvent.button !== 0 || !activeHandleBlock) return;
       const blockEl = activeHandleBlock;
       const parent = blockEl.parentElement;
       const blockId = blockEl.dataset.pyonBlockId || '';
@@ -406,6 +418,9 @@
       const msg = ev.data;
 
       if (msg.type === 'pyon:ping') {
+        if (typeof msg.canReorderBlocks === 'boolean') {
+          setCanReorderBlocks(msg.canReorderBlocks);
+        }
         postReady();
         return;
       }
@@ -435,6 +450,9 @@
           .__pyonMotionRuntime;
         runtime?.update(msg.motion);
       } else if (msg.type === 'pyon:sync-blocks') {
+        if (typeof msg.canReorderBlocks === 'boolean') {
+          setCanReorderBlocks(msg.canReorderBlocks);
+        }
         if (isDragging) return;
         const sorted = [...msg.blocks].sort((a, b) => a.orden - b.orden);
         const wrappers = Array.from(document.querySelectorAll<HTMLElement>('[data-pyon-block-id]'));
