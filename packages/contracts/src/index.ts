@@ -8,6 +8,7 @@ export * from './motion/PyonMotionNormalizer';
 export * from './motion/PyonMotionSchema';
 export * from './pages';
 export * from './preview';
+export * from './snapshot';
 export * from './theme/PyonThemeCss';
 export * from './theme/PyonThemeNormalizer';
 export * from './theme/PyonThemePresets';
