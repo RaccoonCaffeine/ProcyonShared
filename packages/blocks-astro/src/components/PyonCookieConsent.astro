@@ -1,0 +1,272 @@
+---
+// Banner reutilizable de consentimiento de cookies alineado con la Ley N° 21.719 (Chile).
+// - Estilado 100% con tokens --pyon-* (funciona en modo claro y oscuro).
+// - Cero dark patterns: "Solo esenciales" y "Aceptar analítica" en un clic.
+// - Iconos SVG inline cero-dependencias (no requiere safelist de iconos en UnoCSS).
+// - Reabrible desde Footer o /privacidad mediante [data-open-cookie-settings].
+export interface Props {
+  storageKey?: string;
+  eventPrefix?: string;
+  privacyHref?: string;
+  introText?: string;
+  essentialDescription?: string;
+  analyticsDescription?: string;
+  marketingDescription?: string;
+}
+
+const {
+  storageKey = 'pyon-consent-v1',
+  eventPrefix = 'pyon',
+  privacyHref = '/privacidad',
+  introText = 'No activamos analítica ni rastreadores publicitarios sin tu permiso (Ley 21.719). Solo usamos almacenamiento esencial para el funcionamiento técnico del sitio.',
+  essentialDescription = 'Funcionamiento básico y tu elección de privacidad.',
+  analyticsDescription = 'Medición de visitas y uso de secciones para mejorar el servicio.',
+  marketingDescription = 'Solo si activamos campañas pagadas (Meta/Google Ads).',
+} = Astro.props;
+---
+
+<aside
+  id="pyon-cookie-banner"
+  role="dialog"
+  aria-live="polite"
+  aria-label="Preferencias de privacidad y cookies"
+  data-storage-key={storageKey}
+  data-event-prefix={eventPrefix}
+  class="hidden pyon-glass-panel fixed bottom-4 left-4 right-20 sm:right-auto sm:w-[410px] z-50 rounded-2xl border border-[var(--pyon-border)] bg-[var(--pyon-surface)]/96 p-4 sm:p-5 flex-col gap-3.5"
+>
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex items-center gap-2.5 text-[var(--pyon-text-strong)]">
+      <span class="w-8 h-8 rounded-lg bg-[var(--pyon-accent-soft)] border border-[var(--pyon-accent-border)] text-[var(--pyon-accent)] flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+          <path d="M8.5 8.5v.01" />
+          <path d="M16 15.5v.01" />
+          <path d="M12 12v.01" />
+          <path d="M11 17v.01" />
+          <path d="M7 14v.01" />
+        </svg>
+      </span>
+      <h2 class="m-0 text-[15px] font-bold leading-tight">Tu privacidad primero</h2>
+    </div>
+    <button
+      id="pyon-cookie-close-btn"
+      type="button"
+      aria-label="Cerrar manteniendo solo almacenamiento esencial"
+      class="hidden w-7 h-7 rounded-lg text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)] hover:bg-[var(--pyon-surface-alt)] items-center justify-center cursor-pointer border-0 bg-transparent shrink-0"
+    >
+      <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <p class="m-0 text-[12.5px] leading-relaxed text-[var(--pyon-text-muted)]">
+    {introText}{' '}
+    <a href={privacyHref} class="text-[var(--pyon-primary)] font-semibold hover:underline">
+      Ver política
+    </a>
+  </p>
+
+  <!-- Panel avanzado de preferencias -->
+  <div
+    id="pyon-cookie-prefs-panel"
+    class="hidden flex-col gap-2.5 pt-2.5 border-t border-[var(--pyon-border-subtle)]"
+  >
+    <div class="flex items-center justify-between gap-3 rounded-xl bg-[var(--pyon-surface-alt)] px-3 py-2.5">
+      <div class="min-w-0">
+        <div class="text-xs font-bold text-[var(--pyon-text-strong)] flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[var(--pyon-success)] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          Esenciales
+        </div>
+        <div class="text-[11px] text-[var(--pyon-text-subtle)]">{essentialDescription}</div>
+      </div>
+      <span class="text-[10.5px] font-bold uppercase tracking-wide text-[var(--pyon-success)] shrink-0">
+        Activa
+      </span>
+    </div>
+
+    <label class="flex items-center justify-between gap-3 rounded-xl bg-[var(--pyon-surface-alt)] px-3 py-2.5 cursor-pointer">
+      <span class="min-w-0">
+        <span class="block text-xs font-bold text-[var(--pyon-text-strong)]">Analítica y KPIs</span>
+        <span class="block text-[11px] text-[var(--pyon-text-subtle)]">{analyticsDescription}</span>
+      </span>
+      <input
+        id="pyon-cookie-opt-analytics"
+        type="checkbox"
+        role="switch"
+        aria-checked="false"
+        class="w-4 h-4 accent-[var(--pyon-primary)] cursor-pointer shrink-0"
+      />
+    </label>
+
+    <label class="flex items-center justify-between gap-3 rounded-xl bg-[var(--pyon-surface-alt)] px-3 py-2.5 cursor-pointer">
+      <span class="min-w-0">
+        <span class="block text-xs font-bold text-[var(--pyon-text-strong)]">Marketing</span>
+        <span class="block text-[11px] text-[var(--pyon-text-subtle)]">{marketingDescription}</span>
+      </span>
+      <input
+        id="pyon-cookie-opt-marketing"
+        type="checkbox"
+        role="switch"
+        aria-checked="false"
+        class="w-4 h-4 accent-[var(--pyon-primary)] cursor-pointer shrink-0"
+      />
+    </label>
+  </div>
+
+  <!-- Controles principales: cero dark patterns -->
+  <div id="pyon-cookie-actions-default" class="flex flex-wrap items-center gap-2 pt-0.5">
+    <button
+      id="pyon-cookie-reject-btn"
+      type="button"
+      class="flex-1 min-w-[116px] h-9 px-3 rounded-xl border border-[var(--pyon-border)] bg-[var(--pyon-surface-alt)] hover:border-[var(--pyon-primary-border)] text-xs font-semibold text-[var(--pyon-text-strong)] cursor-pointer whitespace-nowrap transition-colors"
+    >
+      Solo esenciales
+    </button>
+    <button
+      id="pyon-cookie-accept-btn"
+      type="button"
+      class="flex-1 min-w-[126px] h-9 px-3 rounded-xl border border-[var(--pyon-primary)] bg-[var(--pyon-primary)] hover:bg-[var(--pyon-primary-hover)] text-xs font-bold text-white cursor-pointer whitespace-nowrap transition-colors"
+    >
+      Aceptar analítica
+    </button>
+    <button
+      id="pyon-cookie-config-btn"
+      type="button"
+      class="w-full h-8 rounded-lg border-0 bg-transparent hover:bg-[var(--pyon-surface-alt)] text-[11.5px] font-semibold text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)] cursor-pointer transition-colors"
+    >
+      Configurar preferencias
+    </button>
+  </div>
+
+  <div id="pyon-cookie-actions-save" class="hidden items-center gap-2 pt-0.5">
+    <button
+      id="pyon-cookie-reject-btn-2"
+      type="button"
+      class="flex-1 h-9 px-3 rounded-xl border border-[var(--pyon-border)] bg-[var(--pyon-surface-alt)] hover:border-[var(--pyon-primary-border)] text-xs font-semibold text-[var(--pyon-text-strong)] cursor-pointer transition-colors"
+    >
+      Rechazar todo
+    </button>
+    <button
+      id="pyon-cookie-save-btn"
+      type="button"
+      class="flex-1 h-9 px-3 rounded-xl border border-[var(--pyon-primary)] bg-[var(--pyon-primary)] hover:bg-[var(--pyon-primary-hover)] text-xs font-bold text-white cursor-pointer transition-colors"
+    >
+      Guardar preferencias
+    </button>
+  </div>
+</aside>
+
+<script>
+  import { createPyonConsentStore } from '../privacy/PyonConsent';
+
+  function initPyonCookieBanner() {
+    const banner = document.getElementById('pyon-cookie-banner');
+    const panel = document.getElementById('pyon-cookie-prefs-panel');
+    const actionsDefault = document.getElementById('pyon-cookie-actions-default');
+    const actionsSave = document.getElementById('pyon-cookie-actions-save');
+    const closeBtn = document.getElementById('pyon-cookie-close-btn');
+    const analyticsOpt = document.getElementById('pyon-cookie-opt-analytics') as HTMLInputElement | null;
+    const marketingOpt = document.getElementById('pyon-cookie-opt-marketing') as HTMLInputElement | null;
+
+    if (!banner || !panel || !actionsDefault || !actionsSave || !analyticsOpt || !marketingOpt) {
+      return;
+    }
+
+    if (banner.dataset.pyonCookieBound === 'true') return;
+    banner.dataset.pyonCookieBound = 'true';
+
+    const consent = createPyonConsentStore({
+      storageKey: banner.dataset.storageKey || 'pyon-consent-v1',
+      eventPrefix: banner.dataset.eventPrefix || 'pyon',
+    });
+
+    const syncAria = (input: HTMLInputElement) => {
+      input.setAttribute('aria-checked', input.checked ? 'true' : 'false');
+    };
+
+    analyticsOpt.addEventListener('change', () => syncAria(analyticsOpt));
+    marketingOpt.addEventListener('change', () => syncAria(marketingOpt));
+
+    const showBanner = (expanded: boolean) => {
+      const existing = consent.getStoredConsent();
+      analyticsOpt.checked = existing?.analytics ?? false;
+      marketingOpt.checked = existing?.marketing ?? false;
+      syncAria(analyticsOpt);
+      syncAria(marketingOpt);
+
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+
+      if (expanded) {
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+        actionsDefault.classList.add('hidden');
+        actionsSave.classList.remove('hidden');
+        actionsSave.classList.add('flex');
+        closeBtn?.classList.remove('hidden');
+        closeBtn?.classList.add('inline-flex');
+      } else {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+        actionsDefault.classList.remove('hidden');
+        actionsSave.classList.add('hidden');
+        actionsSave.classList.remove('flex');
+        closeBtn?.classList.add('hidden');
+        closeBtn?.classList.remove('inline-flex');
+      }
+    };
+
+    const hideBanner = () => {
+      banner.classList.add('hidden');
+      banner.classList.remove('flex');
+    };
+
+    if (!consent.hasAnsweredConsent()) {
+      showBanner(false);
+    }
+
+    document.getElementById('pyon-cookie-config-btn')?.addEventListener('click', () => showBanner(true));
+
+    const rejectAll = () => {
+      consent.saveConsent({ analytics: false, marketing: false });
+      hideBanner();
+    };
+
+    document.getElementById('pyon-cookie-reject-btn')?.addEventListener('click', rejectAll);
+    document.getElementById('pyon-cookie-reject-btn-2')?.addEventListener('click', rejectAll);
+    closeBtn?.addEventListener('click', () => {
+      if (consent.hasAnsweredConsent()) hideBanner();
+      else rejectAll();
+    });
+
+    document.getElementById('pyon-cookie-accept-btn')?.addEventListener('click', () => {
+      consent.saveConsent({ analytics: true, marketing: false });
+      hideBanner();
+    });
+
+    document.getElementById('pyon-cookie-save-btn')?.addEventListener('click', () => {
+      consent.saveConsent({ analytics: analyticsOpt.checked, marketing: marketingOpt.checked });
+      hideBanner();
+    });
+
+    consent.subscribeOpenCookiePreferences(() => showBanner(true));
+
+    for (const trigger of document.querySelectorAll('[data-open-cookie-settings]')) {
+      trigger.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        showBanner(true);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPyonCookieBanner);
+  } else {
+    initPyonCookieBanner();
+  }
+</script>

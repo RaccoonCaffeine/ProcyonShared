@@ -68,7 +68,9 @@ ProcyonDashboard (Editor Visual)
   - `src/modules/` — `PyonRevealModule`, `PyonReadingProgressModule`, `PyonSpotlightModule`, `PyonTilt3dModule`, `PyonParallaxModule`, `PyonScrollSpyModule`, `PyonLenisModule`.
   - Utilidades: `PyonScrollLock.ts`, `PyonFloatingContact.ts`, `PyonBusinessHours.ts`.
 - **`packages/blocks-astro` (`@procyon/blocks-astro`)**:
-  - `src/layouts/PyonBaseLayout.astro` — Layout base SEO + JSON-LD + `js`/`pyon-js` + preload no bloqueante de fuentes.
+  - `src/layouts/PyonBaseLayout.astro` — Layout base SEO + JSON-LD + `noindex`/`gscVerification` + `<slot name="head" />` + `js`/`pyon-js` + preload no bloqueante de fuentes.
+  - `src/privacy/` (`@procyon/blocks-astro/privacy`) — `createPyonConsentStore` (`PyonConsent.ts`, Ley N° 21.719) y `createPyonAnalyticsClient` (`PyonAnalytics.ts`: Consent Mode v2, CF Web Analytics, Meta Pixel opcional y atribución UTM solo en `sessionStorage`).
+  - `src/components/PyonCookieConsent.astro` — Banner reutilizable sin *dark patterns* (tokens `--pyon-*`, SVG inline, reapertura vía `[data-open-cookie-settings]`).
   - `src/PyonBlockRenderer.astro` — Renderizador extensible (`customBlocks`).
   - `src/preview/PyonPreviewBridge.astro` — Puente `postMessage` para `ProcyonDashboard` (handshake `pyon:ping`, buffer `window.__pyonLastSyncedBlocks`, reordenamiento DOM no destructivo, FLIP DnD levantado y `data-pyon-bind` indexados).
   - `src/components/PyonAnimatedIcon.astro` + `src/icons/` — Íconos SVG inline Lucide cero-JS.

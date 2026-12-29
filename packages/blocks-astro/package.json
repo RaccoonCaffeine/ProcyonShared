@@ -10,6 +10,8 @@
     "./PyonPreviewBridge.astro": "./src/preview/PyonPreviewBridge.astro",
     "./PyonAnimatedIcon.astro": "./src/components/PyonAnimatedIcon.astro",
     "./PyonAmbientOrbs.astro": "./src/components/PyonAmbientOrbs.astro",
+    "./PyonCookieConsent.astro": "./src/components/PyonCookieConsent.astro",
+    "./privacy": "./src/privacy/index.ts",
     "./icons": "./src/icons/index.ts",
     "./blocks/*": "./src/blocks/*"
   },
