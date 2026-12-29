@@ -32,10 +32,9 @@ export const PyonRevealModule: PyonMotionModule = {
       return () => {};
     }
 
-    applyPyonStagger(config);
-
     const timers = new WeakMap<Element, number>();
     const observed = new WeakSet<Element>();
+    let bottomRafId = 0;
 
     const enterObserver = new IntersectionObserver(
       (entries) => {
@@ -86,15 +85,20 @@ export const PyonRevealModule: PyonMotionModule = {
 
     const revealInViewNow = () => {
       const vh = window.innerHeight || document.documentElement.clientHeight;
+      const toReveal: HTMLElement[] = [];
       for (const el of document.querySelectorAll<HTMLElement>(PYON_REVEAL_SELECTOR)) {
         const rect = el.getBoundingClientRect();
         if (rect.top < vh && rect.bottom > 0) {
-          el.classList.add('is-visible', 'is-revealed');
+          toReveal.push(el);
         }
+      }
+      for (const el of toReveal) {
+        el.classList.add('is-visible', 'is-revealed');
       }
     };
 
     const checkBottomScroll = () => {
+      bottomRafId = 0;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140) {
         for (const el of document.querySelectorAll<HTMLElement>(
           '.pyon-reveal:not(.is-visible), [data-pyon-reveal]:not(.is-visible)',
@@ -104,11 +108,18 @@ export const PyonRevealModule: PyonMotionModule = {
       }
     };
 
+    const scheduleBottomScroll = () => {
+      if (!bottomRafId) bottomRafId = window.requestAnimationFrame(checkBottomScroll);
+    };
+
     observeAll();
     revealInViewNow();
-    checkBottomScroll();
+    applyPyonStagger(config);
+    if (window.scrollY > 0) {
+      scheduleBottomScroll();
+    }
 
-    window.addEventListener('scroll', checkBottomScroll, { passive: true });
+    window.addEventListener('scroll', scheduleBottomScroll, { passive: true });
     window.addEventListener('hashchange', revealInViewNow);
 
     let mo: MutationObserver | null = null;
@@ -118,10 +129,11 @@ export const PyonRevealModule: PyonMotionModule = {
     }
 
     return () => {
+      if (bottomRafId) window.cancelAnimationFrame(bottomRafId);
       enterObserver.disconnect();
       exitObserver?.disconnect();
       mo?.disconnect();
-      window.removeEventListener('scroll', checkBottomScroll);
+      window.removeEventListener('scroll', scheduleBottomScroll);
       window.removeEventListener('hashchange', revealInViewNow);
     };
   },

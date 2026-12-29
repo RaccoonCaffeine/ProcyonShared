@@ -20,20 +20,22 @@ export const PyonScrollSpyModule: PyonMotionModule = {
 
     const updateActiveSection = () => {
       rafId = 0;
-      const sorted = [...sections].sort(
-        (a, b) =>
-          a.el.getBoundingClientRect().top + window.scrollY - (b.el.getBoundingClientRect().top + window.scrollY),
-      );
-      const probeY = window.scrollY + 180;
-      const firstTop = sorted[0].el.getBoundingClientRect().top + window.scrollY;
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+      const scrollY = window.scrollY;
+      const innerHeight = window.innerHeight;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const sorted = sections
+        .map((s) => ({ id: s.id, top: s.el.getBoundingClientRect().top + scrollY }))
+        .sort((a, b) => a.top - b.top);
+      const probeY = scrollY + 180;
+      const firstTop = sorted[0].top;
+      const atBottom = innerHeight + scrollY >= scrollHeight - 80;
 
       let nextActiveId: string | null = null;
       if (atBottom) {
         nextActiveId = sorted[sorted.length - 1].id;
       } else if (probeY >= firstTop) {
         for (const sec of sorted) {
-          if (sec.el.getBoundingClientRect().top + window.scrollY <= probeY) {
+          if (sec.top <= probeY) {
             nextActiveId = sec.id;
           }
         }
@@ -56,7 +58,7 @@ export const PyonScrollSpyModule: PyonMotionModule = {
 
     window.addEventListener('scroll', scheduleSpy, { passive: true });
     window.addEventListener('resize', scheduleSpy, { passive: true });
-    updateActiveSection();
+    scheduleSpy();
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);

@@ -7,7 +7,10 @@ export const PyonReadingProgressModule: PyonMotionModule = {
     const bar = document.getElementById('pyon-scroll-progress');
     if (!bar) return () => {};
 
+    let rafId = 0;
+
     const updateProgress = () => {
+      rafId = 0;
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (totalHeight <= 0) {
         bar.style.transform = 'scaleX(0)';
@@ -17,9 +20,20 @@ export const PyonReadingProgressModule: PyonMotionModule = {
       bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     };
 
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    updateProgress();
+    const scheduleProgress = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
 
-    return () => window.removeEventListener('scroll', updateProgress);
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    if (window.scrollY === 0) {
+      bar.style.transform = 'scaleX(0)';
+    } else {
+      scheduleProgress();
+    }
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleProgress);
+    };
   },
 };
