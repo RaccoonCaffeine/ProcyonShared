@@ -1,4 +1,4 @@
-import { PYON_DEFAULT_MOTION_CONFIG, type PyonMotionConfig } from '@procyon/contracts';
+import type { PyonMotionConfig } from '@procyon/contracts';
 import { initPyonSmoothAnchors, PyonLenisModule } from './modules/PyonLenisModule';
 import { PyonParallaxModule } from './modules/PyonParallaxModule';
 import { PyonReadingProgressModule } from './modules/PyonReadingProgressModule';
@@ -7,6 +7,27 @@ import { PyonScrollSpyModule } from './modules/PyonScrollSpyModule';
 import { PyonSpotlightModule } from './modules/PyonSpotlightModule';
 import { PyonTilt3dModule } from './modules/PyonTilt3dModule';
 import type { PyonMotionController, PyonMotionModule } from './PyonMotionModule';
+
+// Duplicado intencional de PYON_DEFAULT_MOTION_CONFIG para evitar importar Zod v4 en bundles cliente.
+const PYON_FALLBACK_MOTION_CONFIG: PyonMotionConfig = {
+  enabled: {
+    reveal: true,
+    stagger: true,
+    spotlight: true,
+    tilt3d: true,
+    parallax: true,
+    lenis: true,
+    readingProgress: true,
+    scrollSpy: true,
+    animatedIcons: true,
+  },
+  durationMs: 500,
+  staggerStepMs: 90,
+  staggerMaxMs: 360,
+  easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  headerOffsetPx: 85,
+  bidirectionalReveal: true,
+};
 
 export const PYON_DEFAULT_MOTION_MODULES: readonly PyonMotionModule[] = [
   PyonReadingProgressModule,
@@ -20,10 +41,10 @@ export const PYON_DEFAULT_MOTION_MODULES: readonly PyonMotionModule[] = [
 
 function mergePyonMotionConfig(override?: Partial<PyonMotionConfig>): PyonMotionConfig {
   return {
-    ...PYON_DEFAULT_MOTION_CONFIG,
+    ...PYON_FALLBACK_MOTION_CONFIG,
     ...override,
     enabled: {
-      ...PYON_DEFAULT_MOTION_CONFIG.enabled,
+      ...PYON_FALLBACK_MOTION_CONFIG.enabled,
       ...(override?.enabled ?? {}),
     },
   };

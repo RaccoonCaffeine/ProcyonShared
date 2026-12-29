@@ -78,12 +78,12 @@ const isBusiness = variant === 'business';
                 </div>
               )}
               <div>
-                <h4 class="font-bold text-sm text-[var(--pyon-text-strong)] flex items-center gap-1.5">
+                <h3 class="font-bold text-sm text-[var(--pyon-text-strong)] flex items-center gap-1.5">
                   <span data-pyon-bind={`reviews.${idx}.author`}>{rev.author}</span>
                   {rev.verified !== false && (
                     <span class="i-lucide-badge-check text-[var(--pyon-success)] text-xs shrink-0" title="Cliente Verificado"></span>
                   )}
-                </h4>
+                </h3>
                 {rev.role && <p data-pyon-bind={`reviews.${idx}.role`} class="text-xs text-[var(--pyon-accent)] font-semibold">{rev.role}</p>}
               </div>
             </div>
