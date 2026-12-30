@@ -504,6 +504,7 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
           { key: 'url', label: 'URL demo / sitio', type: 'url' },
           { key: 'image', label: 'Thumbnail', type: 'image' },
           { key: 'videoUrl', label: 'Video demo', type: 'video' },
+          { key: 'businessTags', label: 'Etiquetas de negocio', type: 'array', itemType: 'text' },
         ],
       },
       {
@@ -598,6 +599,8 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
       { key: 'paymentTerms', label: 'Condiciones de pago', type: 'textarea' },
       { key: 'hourlyRateDisplay', label: 'Valor hora', type: 'text' },
       { key: 'customSoftwareNote', label: 'Nota software a medida', type: 'textarea' },
+      { key: 'guaranteeTitle', label: 'Título garantía', type: 'text' },
+      { key: 'guaranteeText', label: 'Texto garantía', type: 'textarea' },
       {
         key: 'plans',
         label: 'Planes (override opcional)',
@@ -816,6 +819,7 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
       { key: 'taxNote', label: 'Nota de impuestos', type: 'textarea' },
       { key: 'paymentTerms', label: 'Condiciones de pago', type: 'textarea' },
       { key: 'hourlyRateDisplay', label: 'Valor hora', type: 'text' },
+      { key: 'guaranteeText', label: 'Texto garantía', type: 'textarea' },
       { key: 'showPache', label: 'Mostrar asistente Pache', type: 'boolean' },
       {
         key: 'extras',
@@ -827,6 +831,16 @@ export const PYON_BLOCK_REGISTRY: readonly PyonBlockDefinition[] = [
           { key: 'priceDisplay', label: 'Precio texto', type: 'text' },
           { key: 'priceValue', label: 'Precio numérico', type: 'number' },
           { key: 'description', label: 'Descripción', type: 'textarea' },
+          {
+            key: 'group',
+            label: 'Categoría',
+            type: 'select',
+            options: [
+              { value: 'atraer', label: 'Atraer clientes' },
+              { value: 'vender', label: 'Vender más' },
+              { value: 'imagen', label: 'Imagen y Seguridad' },
+            ],
+          },
         ],
       },
     ],

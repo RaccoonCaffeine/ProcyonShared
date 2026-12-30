@@ -240,6 +240,7 @@ export const PyonShowroomGallerySchema = z.object({
         image: z.string().optional(),
         videoUrl: z.string().optional(),
         tag: z.string().optional(),
+        businessTags: z.array(z.string()).default([]),
       }),
     )
     .default([]),
@@ -267,6 +268,8 @@ export const PyonPricingShowcaseSchema = z.object({
   paymentTerms: z.string().optional(),
   hourlyRateDisplay: z.string().optional(),
   customSoftwareNote: z.string().optional(),
+  guaranteeTitle: z.string().optional(),
+  guaranteeText: z.string().optional(),
   plans: z
     .array(
       z.object({
@@ -292,6 +295,7 @@ export const PyonGuidedQuoterSchema = z.object({
   taxNote: z.string().optional(),
   paymentTerms: z.string().optional(),
   hourlyRateDisplay: z.string().optional(),
+  guaranteeText: z.string().optional(),
   showPache: z.boolean().optional(),
   plans: z
     .array(
@@ -312,6 +316,7 @@ export const PyonGuidedQuoterSchema = z.object({
         priceDisplay: z.string().optional(),
         priceValue: z.number().optional(),
         description: z.string().optional(),
+        group: z.enum(['atraer', 'vender', 'imagen']).optional(),
       }),
     )
     .default([]),
