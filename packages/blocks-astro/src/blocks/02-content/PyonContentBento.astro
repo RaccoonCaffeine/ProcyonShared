@@ -391,13 +391,24 @@ const criteriaRows = [
           </div>
 
           <div class="shrink-0 bg-[var(--pyon-surface-alt)] p-3.5 sm:p-5 md:p-6 border-t border-[var(--pyon-border)] flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              class="close-modal-btn w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)] border border-[var(--pyon-border)] rounded-xl hover:bg-[var(--pyon-surface)] transition-colors cursor-pointer text-center"
-              data-modal-close={`modal-${itemId}`}
-            >
-              Volver
-            </button>
+            <div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                class="close-modal-btn w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-[var(--pyon-text-muted)] hover:text-[var(--pyon-text-strong)] border border-[var(--pyon-border)] rounded-xl hover:bg-[var(--pyon-surface)] transition-colors cursor-pointer text-center"
+                data-modal-close={`modal-${itemId}`}
+              >
+                Volver
+              </button>
+              {modal.detailUrl && (
+                <a
+                  href={modal.detailUrl}
+                  class="w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-[var(--pyon-primary)] hover:bg-[var(--pyon-primary-soft)] border border-[var(--pyon-primary-border)] rounded-xl transition-colors inline-flex items-center justify-center gap-1.5"
+                >
+                  <span>{modal.detailLabel || 'Ver página completa'}</span>
+                  <span class="i-lucide-arrow-right text-xs" aria-hidden="true"></span>
+                </a>
+              )}
+            </div>
 
             <a
               href={whatsappUrl}
