@@ -14,16 +14,15 @@ export function initPyonSmoothAnchors(offsetPx: number): () => void {
     if (!dest) return;
 
     e.preventDefault();
+    const targetY = Math.max(0, Math.round(dest.getBoundingClientRect().top + window.scrollY - offsetPx));
     const lenis = getPyonLenis();
     if (lenis) {
-      lenis.scrollTo(dest, {
-        offset: -offsetPx,
+      lenis.scrollTo(targetY, {
         duration: 1.1,
         easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
       });
     } else {
-      const top = dest.getBoundingClientRect().top + window.scrollY - offsetPx;
-      window.scrollTo({ top, behavior: 'smooth' });
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
     }
     history.pushState(null, '', hash);
   };
